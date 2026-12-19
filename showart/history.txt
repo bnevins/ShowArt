@@ -97,3 +97,12 @@ Version 10.0 March 2023
 Fixed Full Screen behavior.  No longer lets junk leak through from desktop -- Both ^F and Escape work perfectly toggling from full screen to restored state.
 
 ==================================
+
+Notes while working on 11.02, december 2026
+
+DibLib.Add() calls this:
+if(!IsValidArtName(filename))
+	{
+		return Num() - 1;
+	}
+IsValidArtName needs to go away or be changed...
