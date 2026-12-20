@@ -77,7 +77,7 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	
 	// FIXME TEMP TEMP TEMP 
 	CString msg;
-	TRACE(_T("NEF size: %u x %u"), width, height);
+	TRACE(_T("BYRON NEW DLL TEST: %u x %u"), width, height);
 
 	WICPixelFormatGUID format;
 	pConverter->GetPixelFormat(&format);
@@ -103,7 +103,33 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	pbih->biSizeImage = imageSize;
 
 	BYTE* pBits = pDib + headerSize;
+	
+
+
+
+
+	// FIXME  DECEMBER 20, 2026
+	ULONGLONG start = GetTickCount64();
+
+	TRACE(_T("CopyPixels ENTER: %u x %u\n"), width, height);
+
 	hr = pConverter->CopyPixels(NULL, stride, imageSize, pBits);
+
+	TRACE(_T("CopyPixels EXIT: %llu ms, HRESULT = 0x%08X\n"),
+		GetTickCount64() - start, (unsigned int)hr);
+
+
+
+
+
+
+
+
+
+
+
+
+
 	
 	if (FAILED(hr))
 	{
@@ -516,7 +542,7 @@ void	Dib::Read(LPCTSTR szFileName)
 	fileName = new CHAR[len + 1];
 	lstrcpy(fileName, szFileName); 
 					  
-	HCURSOR oldCursor = SetCursor(LoadCursor(NULL, IDC_WAIT));
+	//HCURSOR oldCursor = SetCursor(LoadCursor(NULL, IDC_WAIT));
 	
 	ArtType type = GetType();
 	Image2Dib(szFileName);
@@ -553,7 +579,7 @@ void	Dib::Read(LPCTSTR szFileName)
 #endif
 
 	ctorAfter();
-	SetCursor(oldCursor);
+	//SetCursor(oldCursor);
 }
 
 ////////////////////////////////////////////////////////////////////////////

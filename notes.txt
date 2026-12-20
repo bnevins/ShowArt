@@ -38,3 +38,368 @@ DibEntry::Load 109    --> autocopypng get rid of it!!
 
 HOW TO DO IT -- it loads a zip file.  lpDib is NULL but it is still in the dibentryvec.  super complicated code!!!
 
+======================================================
+\Dec 19, 2026
+
+ChatGPT is helping out!
+
+X Locate missing WIC source code
+
+X Recover development history
+
+Read your original development notes
+
+Restore local WIC branch
+
+Build with Visual Studio 2026
+
+Establish a working image-loading baseline
+
+Isolate the HEIF crash or hang
+
+Integrate the v11.02 master changes
+
+Complete WIC modernization
+
+==================
+12/19/2026
+chatgpt says:
+
+You were attempting to solve two distinct problems, which we should keep separate this time.
+1. Modernizing image loading
+Your intended architecture was to eliminate dependence on filename extensions and let WIC determine whether a file is a readable image.
+
+Specifically:
+- Remove IsValidArtName() as an image-loading gatekeeper.
+- Remove the dependence on GetType() in Dib::Read().
+- Let WIC attempt to decode the file.
+- Support new image formats automatically when appropriate WIC codecs are installed.
+- Fall back to embedded thumbnails for formats such as Nikon NEF.
+- Remove obsolete JPEG loading code.
+I still think this is a sensible direction.
+2. Handling invalid files gracefully
+This is where things became complicated.
+
+Your notes describe the following failure path:
+DibLib::Add()
+Adds a filename to the collection
+DibEntry::Load()
+Creates a Dib object
+Dib::Image2Dib()
+Calls CreateDecoderFromFilename()
+WIC decoding fails
+
+lpDib = NULL
+
+Invalid entry remains in DibEntryVec
+Navigation and display code must handle it
+
+The complication is that ShowArt uses lazy image loading. A filename can be added to the collection before we know whether it is actually a valid image.
+
+I remember that we tried removing invalid entries inside DibLib::Curr(), which led to problems with curr, prev, recursion, and assertions in removeAt().
+
+I don't want to repeat that approach until we have carefully examined the actual code.
+3. The problematic HEIF file is a separate issue
+We need to distinguish three situations:
+Input	Desired behavior
+Valid image	Load and display normally
+Non-image, e.g. ZIP or TXT	Silently skip
+Corrupted image that returns an error	Silently skip
+Image that causes the decoder to hang	Recover without freezing ShowArt
+Image that causes the decoder to crash	Protect the application
+Your final commit mentioned creating a timer. However, a timer alone cannot safely interrupt a hung synchronous WIC call or protect the application from a codec crash.
+
+We should investigate that separately, after ordinary invalid-file handling works correctly.
+4. Where we should resume
+I suggest the following order:
+- [x] Recover the WIC source code.
+- [x] Recover the original development notes.
+- [ ] Read showart/wic.txt.
+- [ ] Switch to the local WIC branch.
+- [ ] Build the existing code without modifications.
+- [ ] Test normal JPEG, PNG, TIFF and NEF files.
+- [ ] Test a directory containing a harmless TXT or ZIP file.
+- [ ] Fix ordinary invalid-file handling.
+- [ ] Investigate error.heif in isolation.
+- [ ] Integrate the latest master changes.
+
+=============================================
+12/19/26
+
+What I notice immediately
+There are four things worth recording for later investigation:
+
+1. Non-image files are opened twice.
+
+If CreateDecoderFromFilename() fails on a ZIP or TXT file, we call the exact same function again in the thumbnail fallback. This is probably unnecessary.
+
+2. Error handling is mixed with image decoding.
+
+The low-level DLL displays message boxes. Ideally, the application should decide whether to report an error or silently skip a file, depending on whether the user opened a single file or an entire directory.
+
+3. There is no protection against a hung codec.
+
+If any synchronous WIC call hangs, this function never returns. The thumbnail fallback cannot help in that situation.
+
+4. The function returns void.
+
+The caller must determine success indirectly through the state of the Dib object. This is not necessarily wrong, but we need to understand how that state propagates through the rest of ShowArt.
+
+None of these observations establishes a bug that needs fixing immediately.
+Let's not change anything yet
+I'd like you to build and run ShowArt in Visual Studio 2026.
+
+Start with just three tests:
+Test	Expected result
+Open a normal JPEG	Full-resolution image
+Open a normal PNG	Full-resolution image
+Open a Nikon NEF	Full image or embedded preview
+If those work, we have a functioning WIC image engine to build upon.
+
+Our first objective is to establish a known-good baseline, not to fix anything.
+
+I'm deliberately holding off on proposing code changes until we have actual test results. I don't want another twelve-hour debugging expedition based on assumptions.
+
+========================
+12/19/26
+
+Absolutely. I've recorded a detailed checkpoint in memory so we can resume ShowArt development without reconstructing everything again.
+
+# **ShowArt — Development checkpoint**
+
+**December 19, 2026**
+
+## **1. Git repository**
+
+| Item                | Current state                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Repository          | [github.com/bnevins/ShowArt](https://github.com/bnevins/ShowArt?utm_source=chatgpt.com) |
+| Local root          | `C:\dev\cpp\win`                                                                        |
+| Active branch       | `wic`                                                                                   |
+| WIC commit          | `a33b1f1`                                                                               |
+| Master commit       | `bca9e9a` (v11.02)                                                                      |
+| IDE                 | Visual Studio 2026                                                                      |
+| Build configuration | Debug / Win32                                                                           |
+
+All 13 WIC development commits were recovered. We have not merged master into WIC.
+
+## **2. Today's accomplishments**
+
+- Located the missing WIC source code.
+- Recovered the original development notes.
+- Restored the local WIC branch.
+- Successfully built using Visual Studio 2026.
+- Discovered that ShowArt was loading an outdated DLL.
+- Manually copied the correct DLL and PDB.
+- Successfully hit breakpoints inside `Dib::Image2Dib()`.
+- Isolated the HEIF decoding failure to one specific WIC call.
+- Established that the decoder returns a timeout rather than hanging indefinitely.
+
+**We have not changed any C++ source code today.**
+
+## **3. DLL deployment — still needs permanent fixing**
+
+| File                | Location                      |
+| ------------------- | ----------------------------- |
+| Newly built DLL     | `win\diblib\Debug\bndibd.dll` |
+| PDB                 | `win\lib\bndibd.pdb`          |
+| Runtime destination | `win\showart\Debug\`          |
+
+You previously fixed automatic DLL deployment on master in commit `fd82aa1`. We need to recover that fix eventually.
+
+Today's initial runtime tests were performed with the stale DLL and must be repeated.
+
+## **4. Confirmed HEIF failure**
+
+The problematic file is `error.heif`, not `error.heic`.
+
+| Operation                     | Result                  |
+| ----------------------------- | ----------------------- |
+| `CreateDecoderFromFilename()` | `S_OK`                  |
+| `GetFrame()`                  | `S_OK`                  |
+| `WicBitmapToDib()`            | Returns NULL            |
+| `CopyPixels()`                | `0x80070102`            |
+| Timeout duration              | Approximately 5 seconds |
+| `GetThumbnail()`              | `0x88982F44`            |
+| Final `lpDib`                 | NULL                    |
+
+The exact failing line:
+
+```
+hr = pConverter->CopyPixels(NULL, stride, imageSize, pBits);
+```
+
+We have not reproduced an indefinite hang or crash with the current WIC DLL. The underlying cause remains unknown.
+
+**Decision: Do not implement a custom timer yet.**
+
+## **5. EXACTLY where to resume**
+
+## **Next task: Test ordinary invalid-file handling**
+
+Create an otherwise empty directory containing:
+
+&#x20;Test directory
+
+&#x20;01.jpg
+
+&#x20;02.txt
+
+&#x20;03.jpg
+
+Open the directory in ShowArt with **Include all files** enabled.
+
+Both JPEGs display correctly
+
+TXT file is silently skipped
+
+Image count shows two, not three
+
+Forward navigation works
+
+Backward navigation works
+
+No crashes or assertions
+
+## **6. Remaining development tasks**
+
+- Complete the TXT file test.
+- Investigate invalid entries in `DibEntryVec`, if necessary.
+- Verify `curr` and `prev` index handling.
+- Improve single-invalid-file behavior.
+- Verify JPEG, PNG, TIFF and NEF support.
+- Permanently fix DLL deployment.
+- Review and commit Visual Studio 2026 build changes.
+- Integrate relevant master changes.
+- Complete WIC modernization.
+
+Our debugging ground rule remains: **one bug, one reproducible test case, one small change at a time. No speculative rewrites.**
+
+When you come back, even in a new conversation, just say:
+
+**"Let's resume ShowArt where we left off."**
+
+I've recorded this checkpoint in memory, and this conversation also contains the complete details if we need them.
+
+Enjoy your break, Byron. We accomplished quite a lot today.
+
+////////////////////////////////////////////////////////////////////////////////////////////
+
+12/19/26
+
+Now the mystery is solved. This version of `Load()` deliberately returns an invalid `Dib` object rather than deleting it and returning `pNullDib`.
+
+The comment at the bottom explicitly confirms that intention:
+
+```
+// note a 'bad' pDib may be returned check by --->  if(*pDib) ....
+```
+
+That is why the condition in `Next()` works:
+
+```
+if(ret != pNullDib && !ret->OK())
+```
+
+The architecture actually makes sense. `Load()` attempts to load the image, `Curr()` returns it, and `Next()` handles removing invalid entries.
+
+## **Two definite bugs in&#x20;**`Load()`
+
+**1. The recursion guard is never reset if an exception occurs.**
+
+```
+catch(...)
+{
+    pDib = NULL;
+}
+```
+
+If an exception occurs, `in_process` remains `true`. Every subsequent call to `Load()` will return `pNullDib` for the remainder of the application's execution.
+
+The simplest fix is to move:
+
+```
+in_process = false;
+```
+
+outside and immediately after the entire try/catch block.
+
+**2. A potential memory leak.**
+
+If `new Dib()` succeeds but `AutoSavePng()` subsequently throws an exception, the catch block sets `pDib` to NULL without deleting the allocated object.
+
+Since we already intended to eliminate `autoCopyPng`, that may become irrelevant.
+
+## **What we now understand**
+
+| Function                  | Responsibility                                |
+| ------------------------- | --------------------------------------------- |
+| `Image2Dib()`             | Decode the image using WIC                    |
+| `ctorAfter()`             | Establish image validity                      |
+| `DibEntry::Load()`        | Lazy-load and retain the Dib, even if invalid |
+| `DibLib::Curr()`          | Retrieve current Dib and release previous Dib |
+| `DibLib::Next()`          | Advance and remove invalid entries            |
+| `DibEntryVec::removeAt()` | Delete and remove an entry                    |
+
+**I would not change this architecture.** We just need to correct the individual bugs.
+
+## **Next test**
+
+Before changing anything, reload our three-file directory:
+
+```
+01.jpg
+02.txt
+03.jpg
+```
+
+Start on `01.jpg` and press Next **exactly once**. Dismiss the error message.
+
+Does ShowArt display `03.jpg` immediately, or does it return to `01.jpg`?
+
+Based on the code you've now provided, I expect it to return to `01.jpg`. That would confirm the skipped-image bug in `Next()`.
+
+Let's establish that before fixing anything else.
+
+==============================================================================
+12/19/26
+
+Outstanding items:
+- Five uncommitted v143 → v145 toolset changes.
+- Permanent DLL deployment fix.
+- Single-file opening behavior.
+- Exception handling in DibEntry::Load().
+- Recursive navigation with very large numbers of invalid files.
+
+============
+
+Excellent! All our directory-based invalid-file tests have now passed.
+Regression test results
+Test	Result
+Forward navigation past invalid files	PASS
+Backward navigation past invalid files	PASS
+Multiple consecutive invalid files	PASS
+Invalid first file at startup	PASS
+Multiple invalid files at startup	PASS
+All files invalid at startup	PASS
+Empty collection title bar	PASS
+Check in the fix
+
+================================
+
+ShowArt regression test results
+Test	Result
+Forward navigation past invalid files	PASS
+Backward navigation past invalid files	PASS
+Multiple consecutive invalid files	PASS
+Invalid first file at startup	PASS
+Multiple invalid files at startup	PASS
+All files invalid at startup	PASS
+Empty collection title bar	PASS
+Single invalid file	PASS
+
+=========================================
+
+
+
+
