@@ -219,6 +219,7 @@ Dib	*DibLib::Next()
 		{
 			--prev;
 		}
+		--curr;
 		return Next();
 	}
 	return ret;
