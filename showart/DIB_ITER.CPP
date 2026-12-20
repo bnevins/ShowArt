@@ -158,6 +158,23 @@ void DibLib::AddOrReplace(const CStringArray& names, bool autoDelete, bool repla
 	
 	DontLoad(false);
 	Sort();
+
+	// Find the first valid image when replacing the collection.
+	if (replace)
+	{
+		while (Num() > 0)
+		{
+			Dib* dib = Curr();
+
+			if (dib == pNullDib || dib->OK())
+				break;
+
+			dibs.removeAt(curr);
+		}
+
+		if (Num() == 0)
+			Curr();  // Update the title bar.
+	}
 	
 	if(theApp.m_pMainWnd)
 		theApp.m_pMainWnd->Invalidate();
