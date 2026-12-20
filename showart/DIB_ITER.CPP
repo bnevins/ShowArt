@@ -287,8 +287,11 @@ Dib*& DibLib::Curr()
 {
 	int num = Num();
 	
-	if(num <= 0)
+	if (num <= 0)
+	{
+		SetTitle("No Images");
 		return pNullDib;
+	}
 
 	ASSERT(num > 0);
 
