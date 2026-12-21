@@ -75,17 +75,22 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	
 	//////////////////////////////////////////////////////////
 	
-	// FIXME TEMP TEMP TEMP 
-	CString msg;
-	TRACE(_T("BYRON NEW DLL TEST: %u x %u"), width, height);
-
-	WICPixelFormatGUID format;
-	pConverter->GetPixelFormat(&format);
-
-	const UINT stride = width * 4;                 // 32 bpp
-	const UINT imageSize = stride * height;
-
 	const DWORD headerSize = sizeof(BITMAPINFOHEADER);
+
+	const ULONGLONG stride64 = (ULONGLONG)width * 4;
+
+	if (width == 0 || height == 0 ||
+		width > LONG_MAX || height > LONG_MAX ||
+		stride64 > UINT_MAX)
+		return NULL;
+
+	const ULONGLONG imageSize64 = stride64 * height;
+
+	if (imageSize64 > MAXDWORD - headerSize)
+		return NULL;
+
+	const UINT stride = (UINT)stride64;
+	const UINT imageSize = (UINT)imageSize64;
 	const DWORD totalSize = headerSize + imageSize;
 
 	BYTE* pDib = (BYTE*)GlobalAllocPtr(GMEM_MOVEABLE | GMEM_ZEROINIT, totalSize);
@@ -117,44 +122,13 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 
 	TRACE(_T("CopyPixels EXIT: %llu ms, HRESULT = 0x%08X\n"),
 		GetTickCount64() - start, (unsigned int)hr);
-
-
-
-
-
-
-
-
-
-
-
-
-
-	
-	if (FAILED(hr))
-	{
-		// wbn fixme -- trace
-		// 
-		//CString msg;
-		//msg.Format(_T("CopyPixels failed. HRESULT = 0x%08X"), hr);
-		//MessageBox(NULL, msg, _T("Error"), MB_OK);
-		GlobalFreePtr(pDib);
-		return NULL;
-	}
-	if (SUCCEEDED(hr) && width > 10 && height > 10)
-	{
-		// Look at a pixel near the center
-		UINT x = width / 2;
-		UINT y = height / 2;
-		BYTE* p = pBits + y * stride + x * 4;
-	}
 	
 	if (FAILED(hr))
 	{
 		GlobalFreePtr(pDib);
 		return NULL;
 	}
-
+	
 	// WIC gives top-down data; we need bottom-up → flip the rows
 	{
 		BYTE* pTop = pBits;
