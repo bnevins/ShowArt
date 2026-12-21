@@ -936,12 +936,110 @@ void	Dib::WriteBMP(LPCTSTR outfilename)
 
 void Dib::WriteJpg(LPCTSTR outfilename, int jpegQuality)
 {
-	int			headerSize = HeaderSize();
-	BYTE huge* lpPal = lpDib + headerSize;
+	if (!lpDib || !lpDibBits || !OK())
+		throw 1;
 
-	JpegWriter writer(lpDib, lpDibBits, outfilename, jpegQuality);
-	writer.write();
+	// Our WIC decoder produces 32-bit, bottom-up BGRA DIBs.
+	if (NumColorBits() != 32)
+	{
+		JpegWriter writer(lpDib, lpDibBits, outfilename, jpegQuality);
+		writer.write();
+		return;
+	}
+
+	ComPtr<IWICImagingFactory> factory;
+	ComPtr<IWICStream> stream;
+	ComPtr<IWICBitmapEncoder> encoder;
+	ComPtr<IWICBitmapFrameEncode> frame;
+	ComPtr<IPropertyBag2> options;
+	ComPtr<IWICBitmap> bitmap;
+	ComPtr<IWICBitmapFlipRotator> flip;
+	ComPtr<IWICFormatConverter> converter;
+
+	auto check = [](HRESULT hr)
+		{
+			if (FAILED(hr))
+			{
+				CString message;
+				message.Format(
+					_T("WIC JPEG encoding failed: 0x%08X"),
+					(unsigned int)hr);
+
+				MessageBox(NULL, message, _T("Error"), MB_ICONERROR);
+				throw 1;
+			}
+		};
+
+	const UINT width = Width();
+	const UINT height = Height();
+	const UINT stride = width * 4;
+	const UINT imageSize = ImageSize();
+
+	CStringW filename(outfilename);
+
+	check(CoCreateInstance(
+		CLSID_WICImagingFactory, NULL,
+		CLSCTX_INPROC_SERVER,
+		IID_PPV_ARGS(&factory)));
+
+	check(factory->CreateBitmapFromMemory(
+		width, height,
+		GUID_WICPixelFormat32bppBGRA,
+		stride, imageSize, lpDibBits,
+		&bitmap));
+
+	// Convert bottom-up DIB to top-down WIC bitmap.
+	check(factory->CreateBitmapFlipRotator(&flip));
+
+	check(flip->Initialize(
+		bitmap.Get(), WICBitmapTransformFlipVertical));
+
+	// JPEG does not support an alpha channel.
+	check(factory->CreateFormatConverter(&converter));
+
+	check(converter->Initialize(
+		flip.Get(),
+		GUID_WICPixelFormat24bppBGR,
+		WICBitmapDitherTypeNone,
+		NULL, 0.0,
+		WICBitmapPaletteTypeCustom));
+
+	check(factory->CreateStream(&stream));
+
+	check(stream->InitializeFromFilename(
+		filename, GENERIC_WRITE));
+
+	check(factory->CreateEncoder(
+		GUID_ContainerFormatJpeg, NULL, &encoder));
+
+	check(encoder->Initialize(
+		stream.Get(), WICBitmapEncoderNoCache));
+
+	check(encoder->CreateNewFrame(&frame, &options));
+
+	// WIC expects JPEG quality between 0.0 and 1.0.
+	PROPBAG2 property = {};
+	property.pstrName = const_cast<LPOLESTR>(L"ImageQuality");
+
+	VARIANT value;
+	VariantInit(&value);
+	value.vt = VT_R4;
+	value.fltVal = jpegQuality / 100.0f;
+
+	check(options->Write(1, &property, &value));
+
+	check(frame->Initialize(options.Get()));
+	check(frame->SetSize(width, height));
+
+	WICPixelFormatGUID format = GUID_WICPixelFormat24bppBGR;
+
+	check(frame->SetPixelFormat(&format));
+	check(frame->WriteSource(converter.Get(), NULL));
+
+	check(frame->Commit());
+	check(encoder->Commit());
 }
+
 
 ///////////////////////////////////////////////////////////////////////	
 
@@ -1161,16 +1259,17 @@ WORD Dib::NumColors()
 	WORD bits = NumColorBits();
 	
 	switch (bits) {
-  case 1:
+	case 1:
 		return 2;
-  case 4:
+	case 4:
 		return 16;
-  case 8:
+	case 8:
 		return 256;
-  default:
+	default:
 		/* A 16 or 24 bitcount DIB has no color table */
 		return 0;
-		}
+	}
+		
 }
 
 //////////////////////////////////////////////////////////////////////////
