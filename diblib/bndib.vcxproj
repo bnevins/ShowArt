@@ -98,16 +98,13 @@
     <CustomBuildStep>
       <Outputs>..\lib\bndibd.lib;%(Outputs)</Outputs>
     </CustomBuildStep>
-    <PostBuildEvent>
-      <Command>copy /Y "$(TargetPath)" "$(ProjectDir)..\showart\$(Configuration)\"
-
+<PostBuildEvent>
+  <Command>if not exist "$(ProjectDir)..\showart\$(Configuration)" mkdir "$(ProjectDir)..\showart\$(Configuration)"
+copy /Y "$(TargetPath)" "$(ProjectDir)..\showart\$(Configuration)\"
 if errorlevel 1 exit /b 1
-
-
 copy /Y "$(ProjectDir)..\lib\$(TargetName).pdb" "$(ProjectDir)..\showart\$(Configuration)\"
-
 if errorlevel 1 exit /b 1</Command>
-    </PostBuildEvent>
+</PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <CustomBuildStep>
@@ -157,6 +154,11 @@ if errorlevel 1 exit /b 1</Command>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
+<PostBuildEvent>
+  <Command>if not exist "$(ProjectDir)..\showart\$(Configuration)" mkdir "$(ProjectDir)..\showart\$(Configuration)"
+copy /Y "$(TargetPath)" "$(ProjectDir)..\showart\$(Configuration)\"
+if errorlevel 1 exit /b 1</Command>
+</PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="crc.cpp" />
