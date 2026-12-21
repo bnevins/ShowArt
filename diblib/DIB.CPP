@@ -958,40 +958,29 @@ void Dib::WriteJpgFromOther(LPCTSTR outfilename, int jpegQuality)
 ///////////////////////////////////////////////////////////////////////	
 
 DWORD Dib::ImageSize()
-{			  
-	LPBITMAPINFOHEADER	lpbi;
-	LPBITMAPCOREHEADER	lpbc;
-	double				bytesPerPixel;
-	
-	if(!lpDib)
+{
+	if (!lpDib)
 		return 0;
-		
-	lpbi = ((LPBITMAPINFOHEADER) lpDib);
-	lpbc = ((LPBITMAPCOREHEADER) lpDib);
-								 
-    /*	With the BITMAPINFO format headers, the size of the palette
-     *	is in biClrUsed, whereas in the BITMAPCORE - style headers, it
-     *	is dependent on the bits per pixel ( = 2 raised to the power of
-     *	bits/pixel).
-     */
-     
-	if (lpbi->biSize != sizeof(BITMAPCOREHEADER))
-		// LPBITMAPINFOHEADER
-		bytesPerPixel = (double)(lpbi->biBitCount) / 8.0;
-	else 
-		bytesPerPixel = (double)(lpbc->bcBitCount) / 8.0;
 
-	/* image rows are padded with zeros to a 4-byte boundary... */
-	WORD rowWidth = Width();	// width in PIXELS
-	rowWidth *= (WORD)bytesPerPixel;	// width in bytes before padding...
-	
-	while(rowWidth & 3)
-		rowWidth++;
-	/* whew - now rowWidth = width in bytes + pad bytes... */
-	
-	return rowWidth * Height();
+	WORD bitCount;
+
+	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
+		bitCount = ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
+	else
+		bitCount = ((BITMAPINFOHEADER*)lpDib)->biBitCount;
+
+	if (Width() <= 0 || Height() <= 0 || bitCount == 0)
+		return 0;
+
+	// Each scan line is padded to a 4-byte boundary.
+	const ULONGLONG stride =
+		(((ULONGLONG)Width() * bitCount + 31) / 32) * 4;
+
+	if (stride > MAXDWORD / (ULONGLONG)Height())
+		return 0;
+
+	return (DWORD)(stride * Height());
 }
-		
 ///////////////////////////////////////////////////////////////////////	
 
 HPALETTE Dib::Palette()

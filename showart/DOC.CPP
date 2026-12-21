@@ -335,8 +335,16 @@ BOOL CShowartDoc::OnSaveDocument(LPCTSTR lpszPathName)
 	WORD numBits = dib.NumColorBits();
 
 	// JPEG library I have will throw an Exception if bits isn't 8 or 24!
-	if (numBits != 8 && numBits != 24)
-	{
+	//if (numBits != 8 && numBits != 24)
+	
+	
+	LPCTSTR ext = _tcsrchr(lpszPathName, _T('.'));
+	bool isBmp = ext && _tcsicmp(ext, _T(".bmp")) == 0;
+
+	//if (!isBmp && numBits != 8 && numBits != 24)
+	
+	
+	if (!isBmp && numBits != 8 && numBits != 24) {
 		CString message;
 		message.Format("The JPEG Library can only save images with 8 or 24 bits per pixel.  This image has %u bit%s.  Sorry!", numBits, numBits == 1 ? "" : "s");
 		AfxMessageBox(message);
