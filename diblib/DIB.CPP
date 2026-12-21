@@ -92,6 +92,8 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	const UINT stride = (UINT)stride64;
 	const UINT imageSize = (UINT)imageSize64;
 	const DWORD totalSize = headerSize + imageSize;
+	
+	std::vector<BYTE> temp(stride); // must be here before GlobalAllocPtr in case an exception is thrown to avoid leaking pDib
 
 	BYTE* pDib = (BYTE*)GlobalAllocPtr(GMEM_MOVEABLE | GMEM_ZEROINIT, totalSize);
 	
@@ -106,13 +108,8 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	pbih->biBitCount = 32;
 	pbih->biCompression = BI_RGB;
 	pbih->biSizeImage = imageSize;
-
 	BYTE* pBits = pDib + headerSize;
 	
-
-
-
-
 	// FIXME  DECEMBER 20, 2026
 	ULONGLONG start = GetTickCount64();
 
@@ -133,7 +130,6 @@ static BYTE* WicBitmapToDib(IWICBitmapSource* pSource, double scale)
 	{
 		BYTE* pTop = pBits;
 		BYTE* pBottom = pBits + (height - 1) * stride;
-		std::vector<BYTE> temp(stride);
 
 		for (UINT y = 0; y < height / 2; ++y)
 		{
@@ -749,46 +745,37 @@ BOOL Dib::OnPalette(HDC hdc, int background)
 /* ====================================================================== */
 
 void Dib::setDibBitsAddr()
-{	 	  				 
+{
 	VERIFY(lpDib);
-			  
-     DWORD dwNumColors, dwColorTableSize ;
-     WORD  wBitCount ;
 
-     if (HeaderSize() == sizeof (BITMAPCOREHEADER))
-	  {
-	  wBitCount = ((BITMAPCOREHEADER huge *) lpDib)->bcBitCount ;
+	DWORD dwNumColors = 0;
+	DWORD dwColorTableSize = 0;
+	WORD wBitCount;
 
-	  if (wBitCount != 24)
-	       dwNumColors = 1L << wBitCount ;
-	  else
-	       dwNumColors = 0 ;
+	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
+	{
+		wBitCount = ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
 
-	  dwColorTableSize = dwNumColors * sizeof (RGBTRIPLE) ;
-	  }
-     else
-	  {
-	  wBitCount = ((BITMAPINFOHEADER huge *) lpDib)->biBitCount ;
+		if (wBitCount <= 8)
+			dwNumColors = 1UL << wBitCount;
 
-	  if (HeaderSize() >= 36)
-	       dwNumColors = ((BITMAPINFOHEADER huge *) lpDib)->biClrUsed ;
-	  else
-	       dwNumColors = 0 ;
+		dwColorTableSize = dwNumColors * sizeof(RGBTRIPLE);
+	}
+	else
+	{
+		wBitCount = ((BITMAPINFOHEADER*)lpDib)->biBitCount;
 
-	  if (dwNumColors == 0)
-	       {
-	       if (wBitCount != 24)
-		    dwNumColors = 1L << wBitCount ;
-	       else
-		    dwNumColors = 0 ;
-	       }
+		if (HeaderSize() >= 36)
+			dwNumColors = ((BITMAPINFOHEADER*)lpDib)->biClrUsed;
 
-	  dwColorTableSize = dwNumColors * sizeof (RGBQUAD) ;
-	  }
+		if (dwNumColors == 0 && wBitCount <= 8)
+			dwNumColors = 1UL << wBitCount;
 
-     lpDibBits = lpDib + HeaderSize() + dwColorTableSize ;
+		dwColorTableSize = dwNumColors * sizeof(RGBQUAD);
+	}
+
+	lpDibBits = lpDib + HeaderSize() + dwColorTableSize;
 }
-
 /* ====================================================================== */
 
 void	Dib::Bmp2Dib(LPCTSTR szFileName)
