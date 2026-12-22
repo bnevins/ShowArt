@@ -132,7 +132,7 @@ void CShowartDoc::SetDib(Dib* aDib)
 SIZE CShowartDoc::GetSize()
 {             
 	SIZE sz;
-	Dib*& pDib = GetDib();
+	Dib* pDib = GetDib();
 
 	if(pDib)
 	{
@@ -223,7 +223,7 @@ void CShowartDoc::OnUpdateRotate(CCmdUI* pCmdUI)
 {
 	// only allowed for JPEGs
 
-	Dib*& pdib = TheDibLib.Curr();
+	Dib* pdib = TheDibLib.Curr();
 
 	if(pdib->GetType() == jpeg)
 		pCmdUI->Enable(TRUE);
@@ -233,7 +233,7 @@ void CShowartDoc::OnUpdateRotate(CCmdUI* pCmdUI)
 
 void CShowartDoc::OnRotate(int numQuarterTurns)
 {
-	Dib*& pdib = TheDibLib.Curr();
+	Dib* pdib = TheDibLib.Curr();
 
 	if(!pdib)
 		return;
