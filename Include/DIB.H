@@ -138,6 +138,7 @@ protected:
 private:
 	void			WriteBMP(LPCTSTR outfilename);
 	void			WriteJpg(LPCTSTR outfilename, int jpegQuality);
+	void			WriteWic(LPCTSTR outfilename, int jpegQuality);
 	void			WriteJpgFromOther(LPCTSTR outfilename, int jpegQuality);
 	void			ReLoad();
 	static double	scalingFactor;

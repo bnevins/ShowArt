@@ -865,6 +865,12 @@ BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)
 {	
 	try
 	{
+		if (NumColorBits() == 32)
+		{
+			WriteWic(szFileName, jpegQuality);
+			return TRUE;
+		}
+
 		if(isBMP(szFileName))
 		{
 			WriteBMP(szFileName);
@@ -883,7 +889,7 @@ BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)
 	{
 		// Error message was shown to user already.
 		// if the problem was a read-only file -- this won't delete it...
-		_unlink(szFileName);	
+		//_unlink(szFileName);	
 		return FALSE;
 	}
 	return TRUE;
@@ -930,6 +936,190 @@ void	Dib::WriteBMP(LPCTSTR outfilename)
 	}
 
 	_lclose (hFile) ;
+}
+
+///////////////////////////////////////////////////////////////////////	
+
+
+static HRESULT FindWicEncoder(
+	IWICImagingFactory* factory,
+	LPCWSTR filename,
+	IWICBitmapEncoder** encoder)
+{
+	if (!factory || !filename || !encoder)
+		return E_INVALIDARG;
+
+	*encoder = nullptr;
+
+	CStringW extension(filename);
+	int dot = extension.ReverseFind(L'.');
+
+	if (dot < 0)
+		return WINCODEC_ERR_COMPONENTNOTFOUND;
+
+	extension = extension.Mid(dot);
+	extension.MakeLower();
+
+	ComPtr<IEnumUnknown> enumerator;
+
+	HRESULT hr = factory->CreateComponentEnumerator(
+		WICEncoder,
+		WICComponentEnumerateDefault,
+		&enumerator);
+
+	if (FAILED(hr))
+		return hr;
+
+	ComPtr<IUnknown> unknown;
+
+	while (enumerator->Next(
+		1, unknown.ReleaseAndGetAddressOf(), NULL) == S_OK)
+	{
+		ComPtr<IWICBitmapEncoderInfo> info;
+
+		if (FAILED(unknown.As(&info)))
+			continue;
+
+		WCHAR extensions[1024] = {};
+		UINT actual = 0;
+
+		if (FAILED(info->GetFileExtensions(
+			_countof(extensions), extensions, &actual)))
+			continue;
+
+		CStringW list(extensions);
+		int pos = 0;
+
+		while (pos >= 0)
+		{
+			CStringW ext = list.Tokenize(L",", pos);
+			ext.Trim();
+			ext.MakeLower();
+
+			if (ext == extension)
+			{
+				hr = info->CreateInstance(encoder);
+
+				if (SUCCEEDED(hr))
+					return hr;
+			}
+		}
+	}
+
+	return WINCODEC_ERR_COMPONENTNOTFOUND;
+}
+
+///////////////////////////////////////////////////////////////////////	
+
+void Dib::WriteWic(LPCTSTR outfilename, int jpegQuality)
+{
+	if (!lpDib || !lpDibBits || !OK() || NumColorBits() != 32)
+		throw 1;
+
+	ComPtr<IWICImagingFactory> factory;
+	ComPtr<IWICStream> stream;
+	ComPtr<IWICBitmapEncoder> encoder;
+	ComPtr<IWICBitmapFrameEncode> frame;
+	ComPtr<IPropertyBag2> options;
+	ComPtr<IWICBitmap> bitmap;
+	ComPtr<IWICBitmapFlipRotator> flip;
+	ComPtr<IWICFormatConverter> converter;
+
+	auto check = [](HRESULT hr)
+		{
+			if (FAILED(hr))
+			{
+				CString message;
+				message.Format(
+					_T("WIC encoding failed: 0x%08X"),
+					(unsigned int)hr);
+
+				MessageBox(NULL, message, _T("Error"), MB_ICONERROR);
+				throw 1;
+			}
+		};
+
+	const UINT width = Width();
+	const UINT height = Height();
+	const UINT stride = width * 4;
+	const UINT imageSize = ImageSize();
+
+	CStringW filename(outfilename);
+
+	check(CoCreateInstance(
+		CLSID_WICImagingFactory, NULL,
+		CLSCTX_INPROC_SERVER,
+		IID_PPV_ARGS(&factory)));
+
+	check(FindWicEncoder(
+		factory.Get(), filename,
+		encoder.GetAddressOf()));
+
+	GUID containerFormat = {};
+	check(encoder->GetContainerFormat(&containerFormat));
+
+	check(factory->CreateBitmapFromMemory(
+		width, height,
+		GUID_WICPixelFormat32bppBGRA,
+		stride, imageSize, lpDibBits,
+		&bitmap));
+
+	// Convert bottom-up DIB to top-down WIC bitmap.
+	check(factory->CreateBitmapFlipRotator(&flip));
+
+	check(flip->Initialize(
+		bitmap.Get(), WICBitmapTransformFlipVertical));
+
+	check(factory->CreateStream(&stream));
+
+	check(stream->InitializeFromFilename(
+		filename, GENERIC_WRITE));
+
+	check(encoder->Initialize(
+		stream.Get(), WICBitmapEncoderNoCache));
+
+	check(encoder->CreateNewFrame(&frame, &options));
+
+	// Set quality only for JPEG.
+	if (IsEqualGUID(containerFormat, GUID_ContainerFormatJpeg))
+	{
+		PROPBAG2 property = {};
+		property.pstrName = const_cast<LPOLESTR>(L"ImageQuality");
+
+		VARIANT value;
+		VariantInit(&value);
+		value.vt = VT_R4;
+		value.fltVal = jpegQuality / 100.0f;
+
+		check(options->Write(1, &property, &value));
+	}
+
+	check(frame->Initialize(options.Get()));
+	check(frame->SetSize(width, height));
+
+	// Request a pixel format. The encoder may change it
+	// to a format that it actually supports.
+	WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA;
+
+	if (IsEqualGUID(containerFormat, GUID_ContainerFormatJpeg))
+		format = GUID_WICPixelFormat24bppBGR;
+
+	check(frame->SetPixelFormat(&format));
+
+	check(factory->CreateFormatConverter(&converter));
+
+	check(converter->Initialize(
+		flip.Get(),
+		format,
+		WICBitmapDitherTypeNone,
+		NULL,
+		0.0,
+		WICBitmapPaletteTypeMedianCut));
+
+	check(frame->WriteSource(converter.Get(), NULL));
+
+	check(frame->Commit());
+	check(encoder->Commit());
 }
 
 ///////////////////////////////////////////////////////////////////////	
@@ -1009,11 +1199,16 @@ void Dib::WriteJpg(LPCTSTR outfilename, int jpegQuality)
 	check(stream->InitializeFromFilename(
 		filename, GENERIC_WRITE));
 
-	check(factory->CreateEncoder(
-		GUID_ContainerFormatJpeg, NULL, &encoder));
+	//check(factory->CreateEncoder(
+		//GUID_ContainerFormatJpeg, NULL, &encoder));
+
+	check(FindWicEncoder(
+		factory.Get(), filename,
+		encoder.GetAddressOf()));
 
 	check(encoder->Initialize(
 		stream.Get(), WICBitmapEncoderNoCache));
+
 
 	check(encoder->CreateNewFrame(&frame, &options));
 
