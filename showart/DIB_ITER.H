@@ -11,6 +11,7 @@
 class	DibLib
 {
 	DibEntryVec dibs;
+	Dib* clipboardDib = nullptr;
 	//DibEntry dibs[MAXDIBS + 1];
 	
 protected:	
@@ -24,6 +25,8 @@ public:
 	void Replace(const CStringArray& names, bool autoDelete = true);
 	void Add(const CStringArray& names, bool autoDelete = true);
 	int GetCurr();
+	void SetClipboardDib(Dib* dib);
+	void ClearClipboardDib();
 	void DeleteFile(int which);
 	void DeleteFile();
 	int AddList(const CString& filename, bool autoDelete = true);
@@ -35,7 +38,7 @@ public:
 	Dib*&			GetDib(int whichOne);
 	static void		 DontLoad(bool newVal);
 	DibLib();
-	~DibLib() { }
+	~DibLib() { ClearClipboardDib(); }
 	int				Add(const CString& filename, bool autoDelete = true);
 	//void	Remove()	{ if(curr >= 0) Remove(lib[curr]); }
 	//void	Remove(Dib *aDib);

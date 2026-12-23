@@ -119,12 +119,7 @@ void CShowartDoc::OnCloseDocument()
 
 void CShowartDoc::SetDib(Dib* aDib)
 {
-	Dib*& pDib = GetDib();
-	
-	if(pDib && pDib != pNullDib)
-		delete pDib;
-	
-	pDib = aDib;
+	TheDibLib.SetClipboardDib(aDib);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -295,21 +290,28 @@ void CShowartDoc::NothingToSaveMessageBox()
 
 /////////////////////////////////////////////////////////////////////////////
 
-void CShowartDoc::OnFileSave() 
+
+void CShowartDoc::OnFileSave()
 {
-	// make sure the filename is set in the super-class
-	// since the super-class will be calling 
-	// CShowartDoc::OnSaveDocument() eventually...
+	Dib* dib = GetDib();
 
-	LPCTSTR name = GetFileName();
+	if (!dib || !dib->OK())
+	{
+		NothingToSaveMessageBox();
+		return;
+	}
 
-	if (name)
+	LPCTSTR name = dib->GetFileName();
+
+	if (name && *name)
 	{
 		SetPathName(name);
 		CDocument::OnFileSave();
 	}
 	else
-		NothingToSaveMessageBox();
+	{
+		OnFileSaveAs();
+	}
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -338,9 +340,12 @@ BOOL CShowartDoc::OnSaveDocument(LPCTSTR lpszPathName)
 	if (!pDib || !pDib->OK())
 		return FALSE;
 
-	return pDib->Write(lpszPathName, Prefs.jpegQuality);
-}
+	if (!pDib->Write(lpszPathName, Prefs.jpegQuality))
+		return FALSE;
 
+	SetModifiedFlag(FALSE);
+	return TRUE;
+}
 
 void CShowartDoc::OnViewShrink2()
 {

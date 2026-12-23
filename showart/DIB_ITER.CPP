@@ -143,6 +143,8 @@ void DibLib::Replace(const CStringArray& names, bool autoDelete)
 	
 void DibLib::AddOrReplace(const CStringArray& names, bool autoDelete, bool replace)
 {
+	ClearClipboardDib();
+
 	int	newNum	= names.GetSize();
 
 	if(replace)
@@ -197,6 +199,8 @@ Dib*& DibLib::GetDib(int whichOne)
 
 Dib*	DibLib::First()	
 { 
+	ClearClipboardDib();
+
 	if(Num() <= 0)
 		return pNullDib;
 
@@ -207,6 +211,8 @@ Dib*	DibLib::First()
 
 Dib*	DibLib::Last()		
 { 
+	ClearClipboardDib();
+
 	ASSERT(Num() > 0); 
 	prev = curr;	
 	curr = Num() - 1; 
@@ -218,6 +224,8 @@ Dib*	DibLib::Last()
 	
 Dib	*DibLib::Next()
 {
+	ClearClipboardDib();
+
 	if(Num() <= 0)
 		return Curr();
 
@@ -246,6 +254,8 @@ Dib	*DibLib::Next()
 	
 Dib	*DibLib::Prev()
 {
+	ClearClipboardDib();
+
 	if(Num() <= 0)
 		return Curr();
 
@@ -273,6 +283,9 @@ Dib	*DibLib::Prev()
 	
 void DibLib::ReloadCurr()
 {
+	if (clipboardDib)
+		return;
+
 	int num = Num();
 	
 	if(num <= 0)
@@ -302,6 +315,12 @@ void DibLib::ReloadCurr()
 	
 Dib*& DibLib::Curr()
 {
+	if (clipboardDib)
+	{
+		SetTitle("Paste");
+		return clipboardDib;
+	}
+	
 	int num = Num();
 	
 	if (num <= 0)
@@ -382,12 +401,16 @@ void DibLib::SetTitle(const CString& newTitle)
 
 void DibLib::Clear()
 {
+	ClearClipboardDib();
+
 	dibs.clear();
 	prev = curr = -1;
 }
 
 void DibLib::Clear(int num)
 {
+	ClearClipboardDib();
+
 	dibs.clear(num);
 	prev = curr = -1;
 }
@@ -439,6 +462,9 @@ void DibLib::DeleteFile()
 
 void DibLib::DeleteFile(int which)
 {
+	if (clipboardDib)
+		return;
+
 	if(Num() <= 0 || which < 0)
 		return;
 
@@ -555,6 +581,8 @@ bool DibLib::IsList(const CString & filename)
 
 void DibLib::Skip(int num)
 {
+	ClearClipboardDib();
+
 	if(curr < 0 || curr >= Num())
 		return;
 
@@ -595,6 +623,9 @@ void DibLib::Skip(int num)
 
 void DibLib::SuperDelete(int howManyChars)
 {
+	if (clipboardDib)
+		return;
+
 	CString chars = getFirstChars(howManyChars);
 	
 	if(chars.GetLength() != howManyChars)
@@ -614,6 +645,8 @@ void DibLib::SuperDelete(int howManyChars)
 
 void DibLib::SuperSkip(int howManyChars)
 {
+	ClearClipboardDib();
+
 	CString chars = getFirstChars(howManyChars);
 	
 	if(chars.GetLength() != howManyChars)
@@ -645,40 +678,58 @@ CString DibLib::getFirstChars(int howManyChars)
 
 void DibLib::SuperMove(int howManyChars, CString& target)
 {
-	if(!IsDir(target))
+	if (clipboardDib)
+		return;
+
+	if (!IsDir(target))
 	{
 		try
+		{
+			MondoCreateDirectory(target);
+		}
+		catch (const CString& msg)
+		{
+			if (!msg.IsEmpty()) // empty string means user has been alerted...
 			{
-				MondoCreateDirectory(target);
+				AfxMessageBox(msg);
+				return;
 			}
-			catch(const CString& msg)
-			{
-				if(!msg.IsEmpty()) // empty string means user has been alerted...
-				{
-					AfxMessageBox(msg);
-					return;
-				}
-			}
+		}
 	}
 
 	CString chars = getFirstChars(howManyChars);
-	
-	if(chars.GetLength() != howManyChars)
+
+	if (chars.GetLength() != howManyChars)
 		return;
 
-	while(1)
+	while (1)
 	{
 		int which = dibs.FindFirst(chars);
-			
-		if(which < 0)
+
+		if (which < 0)
 			break;
 
 		CString dibFilename = dibs[which].fullPathName;
 		Filename fn(dibFilename);
 		CString newName = target + "\\" + fn.name + "." + fn.ext;
 		TRACE("Moving %s to %s\n", dibFilename, newName);
-		
-		if(::MoveFileEx(dibFilename, newName, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED))
+
+		if (::MoveFileEx(dibFilename, newName, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED))
 			dibs.removeAt(which);
 	}
 }
+void DibLib::SetClipboardDib(Dib * dib)
+{
+	if (clipboardDib != dib)
+	{
+		ClearClipboardDib();
+		clipboardDib = dib;
+	}
+}
+
+void DibLib::ClearClipboardDib()
+{
+	delete clipboardDib;
+	clipboardDib = nullptr;
+}
+
