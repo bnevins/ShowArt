@@ -400,6 +400,28 @@ Single invalid file	PASS
 
 =========================================
 
+12/23/2026
 
+- WIC image decoding, including NEF and HEIF.
+- Graceful handling of invalid images.
+- Automatic DLL deployment.
+- Elimination of the unwanted wait cursor.
+- WIC JPEG encoding with configurable quality.
+- Several memory management and integer overflow fixes.
+
+============
+- Finish WIC image encoding.
+- Eliminate the legacy JPEG writer.
+- Remove obsolete image-loading libraries.
+- Eliminate the bndib DLL.
+
+Clipboard tests passed so far:
+- Paste into an empty collection.
+- Correct title bar.
+- Save As JPEG.
+- Navigation after pasting.
+- Preservation of original images.
+- Opening another image after pasting.
+No collection redesign necessary.
 
 
