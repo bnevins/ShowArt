@@ -1455,29 +1455,112 @@ WORD Dib::NumColors()
 //////////////////////////////////////////////////////////////////////////
 
 void Dib::CopyHandle(HGLOBAL hDib)
-{	   			  	  		
-	DWORD      dwLen;  
-	lpDib = NULL;		// just to be sure...
+{
+	lpDib = NULL;
 
 	if (!hDib)
 		return;
-			   
-	dwLen = ::GlobalSize(hDib);
 
-//#if defined(WIN32) || defined(_WIN32)
-     //lpDib = new BYTE[dwLen];  // unicode
-//#else     
-     lpDib = (BYTE huge * ) GlobalAllocPtr (GMEM_MOVEABLE, dwLen) ;  // unicode
-//#endif
-						 
-	if(lpDib)
-	{	 	   	 			  										
-		BYTE huge *lpSrc = (BYTE huge *) ::GlobalLock(hDib);  // unicode
-		  				 
-		hmemcpy(lpDib, lpSrc, dwLen);
-		::GlobalUnlock(hDib);
-	}				   
-}		   
+	const SIZE_T size = GlobalSize(hDib);
+
+	if (size < sizeof(BITMAPCOREHEADER) ||
+		size > MAXDWORD - sizeof(BITMAPFILEHEADER))
+		return;
+
+	// Allocate before locking the clipboard handle.
+	std::vector<BYTE> bmp(sizeof(BITMAPFILEHEADER) + size);
+
+	const BYTE* src = (const BYTE*)GlobalLock(hDib);
+
+	if (!src)
+		return;
+
+	memcpy(bmp.data() + sizeof(BITMAPFILEHEADER), src, size);
+	GlobalUnlock(hDib);
+
+	const BYTE* dib = bmp.data() + sizeof(BITMAPFILEHEADER);
+	const DWORD headerSize = *(const DWORD*)dib;
+
+	ULONGLONG offset = headerSize;
+
+	if (headerSize == sizeof(BITMAPCOREHEADER))
+	{
+		const BITMAPCOREHEADER* header =
+			(const BITMAPCOREHEADER*)dib;
+
+		if (header->bcBitCount <= 8)
+			offset += (1UL << header->bcBitCount)
+			* sizeof(RGBTRIPLE);
+	}
+	else if (headerSize >= sizeof(BITMAPINFOHEADER) &&
+		headerSize <= size)
+	{
+		const BITMAPINFOHEADER* header =
+			(const BITMAPINFOHEADER*)dib;
+		
+		TRACE("Clipboard input bit depth: %u\n", header->biBitCount);
+
+		DWORD colors = header->biClrUsed;
+
+		if (colors == 0 && header->biBitCount <= 8)
+			colors = 1UL << header->biBitCount;
+
+		offset += (ULONGLONG)colors * sizeof(RGBQUAD);
+
+		if (headerSize == sizeof(BITMAPINFOHEADER) &&
+			header->biCompression == BI_BITFIELDS)
+		{
+			offset += 3 * sizeof(DWORD);
+		}
+	}
+	else
+	{
+		return;
+	}
+
+	if (offset >= size)
+		return;
+
+	BITMAPFILEHEADER fileHeader = {};
+
+	fileHeader.bfType = MAKEWORD('B', 'M');
+	fileHeader.bfSize = (DWORD)bmp.size();
+	fileHeader.bfOffBits =
+		(DWORD)(sizeof(BITMAPFILEHEADER) + offset);
+
+	memcpy(bmp.data(), &fileHeader, sizeof(fileHeader));
+
+	ComPtr<IWICImagingFactory> factory;
+	ComPtr<IWICStream> stream;
+	ComPtr<IWICBitmapDecoder> decoder;
+	ComPtr<IWICBitmapFrameDecode> frame;
+
+	if (FAILED(CoCreateInstance(
+		CLSID_WICImagingFactory, NULL,
+		CLSCTX_INPROC_SERVER,
+		IID_PPV_ARGS(&factory))))
+		return;
+
+	if (FAILED(factory->CreateStream(&stream)))
+		return;
+
+	if (FAILED(stream->InitializeFromMemory(
+		bmp.data(), (DWORD)bmp.size())))
+		return;
+
+	if (FAILED(factory->CreateDecoder(
+		GUID_ContainerFormatBmp, NULL, &decoder)))
+		return;
+
+	if (FAILED(decoder->Initialize(
+		stream.Get(), WICDecodeMetadataCacheOnLoad)))
+		return;
+
+	if (FAILED(decoder->GetFrame(0, &frame)))
+		return;
+
+	lpDib = WicBitmapToDib(frame.Get(), 1.0);
+}
 
 /****************************************************************************
  *									    *
