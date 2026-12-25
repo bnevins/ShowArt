@@ -1414,30 +1414,15 @@ HGLOBAL Dib::GetHandleCopy()
 
 WORD Dib::NumColorBits()
 {
-	ASSERT(lpDib);
+	if (!lpDib)
+		return 0;
 
-	int 		bits;
-	LPBITMAPINFOHEADER	lpbi;
-	LPBITMAPCOREHEADER	lpbc;
+	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
+		return ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
 
-	lpbi = ((LPBITMAPINFOHEADER)lpDib);
-	lpbc = ((LPBITMAPCOREHEADER)lpDib);
-
-	/*	With the BITMAPINFO format headers, the size of the palette
-	 *	is in biClrUsed, whereas in the BITMAPCORE - style headers, it
-	 *	is dependent on the bits per pixel ( = 2 raised to the power of
-	 *	bits/pixel).
-	 */
-	if (lpbi->biSize != sizeof(BITMAPCOREHEADER)) {
-		if (lpbi->biClrUsed != 0)
-			return (WORD)lpbi->biClrUsed;
-		bits = lpbi->biBitCount;
-	}
-	else
-		bits = lpbc->bcBitCount;
-	
-	return bits;
+	return ((BITMAPINFOHEADER*)lpDib)->biBitCount;
 }
+
 /****************************************************************************
  *									    *
  *  FUNCTION   : Dib::NumColors()
@@ -2243,16 +2228,11 @@ BNEXPORT void Dib::AutoSavePng(CAtlString& newname, int quality)
 	if (GetType() != pngtype)
 		return;
 
-	//2. Is it 8 or 24 bit? (JPEG library will throw an exception if not!!
-	WORD numBits = NumColorBits();
 	
-	if (numBits != 8 && numBits != 24)
-		return;  // no mesagebox like in CShowartDoc::OnSaveDocument() or we will annoy user everytime the png is loaded!
-	
-	//3. Is there a jpg file already?
+	//2. Is there a jpg file already?
 	ChangeFileExtension(newname, getFilename(), ".jpg");
 	
-	//4. Has it already been written?
+	//3. Has it already been written?
 	if (FileExists(newname))
 	{
 		newname = "";
