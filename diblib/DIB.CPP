@@ -6,7 +6,6 @@
 #include "dib.inl"
 #include "JpegRotater.h"
 #include "utils.h"
-#include "JpegWriter.h"
 #include "png.h"
 
 #include <wincodec.h>          // WIC interfaces
@@ -1131,11 +1130,7 @@ void Dib::WriteJpg(LPCTSTR outfilename, int jpegQuality)
 
 	// Our WIC decoder produces 32-bit, bottom-up BGRA DIBs.
 	if (NumColorBits() != 32)
-	{
-		JpegWriter writer(lpDib, lpDibBits, outfilename, jpegQuality);
-		writer.write();
-		return;
-	}
+		throw 1;
 
 	ComPtr<IWICImagingFactory> factory;
 	ComPtr<IWICStream> stream;
