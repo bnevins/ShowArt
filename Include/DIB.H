@@ -120,7 +120,6 @@ public:
 	HPALETTE 		GetPalCopy();
 	const HGLOBAL 	GetHandle();
 	HGLOBAL 		GetHandleCopy();
-	LPCTSTR			Write(LPCTSTR szFileName, int w, int h, LPCTSTR label = NULL);
 	BOOL			Write(LPCTSTR fileName, int jpegQuality);
 	DWORD			ImageSize();
 	void			Read(LPCTSTR szFileName);
@@ -137,9 +136,7 @@ protected:
 	virtual void 	ShowWithPal_(HDC	hdc, int x, int y, int w, int h, DWORD rop);
 private:
 	void			WriteBMP(LPCTSTR outfilename);
-	void			WriteJpg(LPCTSTR outfilename, int jpegQuality);
 	void			WriteWic(LPCTSTR outfilename, int jpegQuality);
-	void			WriteJpgFromOther(LPCTSTR outfilename, int jpegQuality);
 	void			ReLoad();
 	static double	scalingFactor;
 	TCHAR			*fileName;  // unicode
