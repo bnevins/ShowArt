@@ -867,50 +867,6 @@ BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)
 
 /* ====================================================================== */
 
-void	Dib::WriteBMP(LPCTSTR outfilename)
-{			 	
-	// ANY error -- throw an int...
-	HFILE hFile;
-
-	if(HFILE_ERROR == (hFile = _lcreat(outfilename, 0)))
-	{
-		Win32ErrorMessage("Error creating file");
-		throw 1;
-	}
-
-
-
-	BITMAPFILEHEADER  bfh;
-	
-	bfh.bfType = MAKEWORD('B', 'M');
-	bfh.bfOffBits = (lpDibBits - lpDib) + sizeof(BITMAPFILEHEADER);
-	bfh.bfSize = ImageSize() + bfh.bfOffBits; 
-	bfh.bfReserved1 = 0;
-	bfh.bfReserved2 = 0;
-	
-	BITMAPINFOHEADER& bih = *((LPBITMAPINFOHEADER)lpDib);
-
-	if (_lwrite (hFile, (LPCSTR)&bfh, sizeof (BITMAPFILEHEADER)) != sizeof (BITMAPFILEHEADER))
-	{
-		Win32ErrorMessage("Error writing BITMAPFILEHEADER");
-		_lclose(hFile);
-		throw 2;
-	}		 
-	const LONG size = bfh.bfSize - sizeof(BITMAPFILEHEADER);
-	
-	if(_hwrite(hFile, (const char huge *)lpDib, size) != size)
-	{
-		Win32ErrorMessage("Error writing image bits");
-		_lclose(hFile);
-		throw 3;
-	}
-
-	_lclose (hFile) ;
-}
-
-///////////////////////////////////////////////////////////////////////	
-
-
 static HRESULT FindWicEncoder(
 	IWICImagingFactory* factory,
 	LPCWSTR filename,

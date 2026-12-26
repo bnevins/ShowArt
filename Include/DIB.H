@@ -135,7 +135,6 @@ protected:
 	virtual void 	Show_(HDC	hdc, int x, int y, int w, int h, DWORD rop);
 	virtual void 	ShowWithPal_(HDC	hdc, int x, int y, int w, int h, DWORD rop);
 private:
-	void			WriteBMP(LPCTSTR outfilename);
 	void			WriteWic(LPCTSTR outfilename, int jpegQuality);
 	void			ReLoad();
 	static double	scalingFactor;
