@@ -861,36 +861,16 @@ LPCTSTR Dib::Write(LPCTSTR szFileName, int w, int h, LPCTSTR label)
 /* ====================================================================== */
 
 BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)
-{	
+{
 	try
 	{
-		if (NumColorBits() == 32)
-		{
-			WriteWic(szFileName, jpegQuality);
-			return TRUE;
-		}
-
-		if(isBMP(szFileName))
-		{
-			WriteBMP(szFileName);
-		}
-		else if(isJPEG(szFileName))
-		{
-			WriteJpg(szFileName, jpegQuality);
-		}
-		else 
-		{
-			// TIFF or PNG -- save as jpg
-			WriteJpgFromOther(szFileName, jpegQuality);
-		}
+		WriteWic(szFileName, jpegQuality);
 	}
-	catch(...)
+	catch (...)
 	{
-		// Error message was shown to user already.
-		// if the problem was a read-only file -- this won't delete it...
-		//_unlink(szFileName);	
 		return FALSE;
 	}
+
 	return TRUE;
 }
 
