@@ -502,3 +502,20 @@ Phase 6 — Final cleanup and release
 My preference is to finish removing the legacy codecs before eliminating the DLL. That way, we move only the code worth keeping into ShowArt, rather than moving thousands of lines that we intend to delete anyway.
 
 We'll continue using our established approach: one small change → build → test → commit → push.
+
+
+
+ShowArt checkpoint — December 26, 2026
+Branch: wic
+Completed today
+- [x] Consolidated image saving through WIC.
+- [x] Removed unused four-argument Dib::Write() overload.
+- [x] Removed WriteJpgFromOther().
+- [x] Removed WriteJpg().
+- [x] Removed WriteBMP().
+- [x] Verified both projects use the same DIB.H.
+- [x] Verified DLL exports using dumpbin.
+- [x] Successfully tested BMP saving after the cleanup.
+WriteWic() is now our sole Dib image encoder.
+EXACT NEXT STEP
+Audit all DIB constructors and image creation paths to verify our 32-bit image assumption.
