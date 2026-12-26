@@ -424,4 +424,81 @@ Clipboard tests passed so far:
 - Opening another image after pasting.
 No collection redesign necessary.
 
+12/25/2026
 
+Completed and tested:
+- WIC clipboard normalization to 32-bit DIBs.
+- Successful tests with genuine 24-bit and 32-bit clipboard inputs.
+- Restored the original clipboard Copy method.
+- Committed the Debug incremental linking change.
+- Removed the legacy JpegWriter fallback.
+- JPEG saving and reopening tests passed.
+Exact starting point when you return:
+1. Verify that the JpegWriter removal was committed and pushed.
+2. Simplify Dib::Write().
+3. Eliminate the redundant WriteJpg() and WriteJpgFromOther() methods.
+Deferred TODOs preserved:
+- Paste and navigation bugs, including the failed save when exiting ShowArt.
+- Legacy palette warning.
+- Remove the AutoSavePng feature.
+- Clean up obsolete #if 0 blocks.
+- Investigate recursion in DibEntry::Load().
+- Eventually eliminate the bndib DLL entirely.
+
+
+
+
+===============
+Dec 26, 2026
+
+Here is our remaining ShowArt WIC migration roadmap, in the order I recommend tackling it.
+Phase 1 — Finish WIC image saving (current)
+- [ ] Finish testing the simplified Dib::Write().
+- [ ] Commit and push.
+- [ ] Investigate the four-argument Dib::Write() overload.
+- [ ] Audit remaining non-32-bit DIB creation paths.
+- [ ] Remove obsolete WriteJpg(), WriteJpgFromOther() and WriteBMP() implementations where no longer needed.
+- [ ] Verify all supported WIC output formats.
+Phase 2 — Remove legacy image codecs
+- [ ] Remove the automatic PNG-to-JPEG saving feature, including preferences and UI.
+- [ ] Review and remove obsolete #if 0 blocks.
+- [ ] Remove legacy JPEG and JPEG extension libraries.
+- [ ] Remove legacy TIFF and other superseded image loaders.
+- [ ] Remove unused headers, source files and library dependencies.
+- [ ] Remove obsolete Visual Studio projects from the solution.
+Phase 3 — Overhaul clipboard handling
+- [ ] Fix the unnecessary Save Changes prompt after successfully saving a clipboard image.
+- [ ] Review clipboard memory ownership and lifetime.
+- [ ] Investigate Paste and navigation bugs.
+- [ ] Review the NullDib interaction with pasted images.
+- [ ] Modernize the Copy operation.
+- [ ] Test indexed-color, 24-bit and 32-bit clipboard images.
+- [ ] Resolve the SelectPalette failed warning.
+Phase 4 — Improve image management
+- [ ] Investigate the recursive call in DibEntry::Load().
+- [ ] Eliminate the static bool in_process recursion guard if possible.
+- [ ] Review DIB pointer ownership and memory management.
+- [ ] Review invalid image removal and recursive navigation.
+- [ ] Improve handling of WIC decoding failures and slow codecs.
+- [ ] Review image allocation size and integer overflow protection.
+Phase 5 — Eliminate bndib.dll
+This is our major architectural goal.
+- [ ] Inventory the remaining public DLL functions.
+- [ ] Move surviving DIB functionality into the ShowArt project.
+- [ ] Remove DLL import/export declarations.
+- [ ] Remove DLL linking dependencies.
+- [ ] Remove DLL and PDB deployment scripts.
+- [ ] Delete the obsolete DLL project.
+- [ ] Verify Debug and Release builds.
+Phase 6 — Final cleanup and release
+- [ ] Remove obsolete JPEG-specific preferences, messages and terminology.
+- [ ] Clean up diagnostic TRACE statements.
+- [ ] Review compiler warnings.
+- [ ] Perform comprehensive regression testing.
+- [ ] Test large images, malformed files and clipboard operations.
+- [ ] Update documentation and release notes.
+- [ ] Merge wic into master.
+- [ ] Release ShowArt 11.1.
+My preference is to finish removing the legacy codecs before eliminating the DLL. That way, we move only the code worth keeping into ShowArt, rather than moving thousands of lines that we intend to delete anyway.
+
+We'll continue using our established approach: one small change → build → test → commit → push.
