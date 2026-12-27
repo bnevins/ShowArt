@@ -435,6 +435,16 @@ void Dib::ctorAfter()
 		return;
 	}	
 	
+	const BITMAPINFOHEADER* pbi = (const BITMAPINFOHEADER*)lpDib;
+
+	ASSERT(pbi->biSize == sizeof(BITMAPINFOHEADER));
+	ASSERT(pbi->biBitCount == 32);
+	ASSERT(pbi->biCompression == BI_RGB);
+	ASSERT(pbi->biPlanes == 1);
+	ASSERT(pbi->biWidth > 0);
+	ASSERT(pbi->biHeight > 0);
+
+
 	OK(1);
 	setWidthAndHeight();
 	setDibBitsAddr();
