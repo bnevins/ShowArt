@@ -447,7 +447,6 @@ void Dib::ctorBefore()
 	// common code for ALL the constructors...
 	lpDib 		= NULL;
 	lpDibBits	= NULL;
-	hRes 		= NULL; 
 	fileName 	= NULL;	
 	oldPal		= NULL;
 	newPal		= NULL;
@@ -564,30 +563,6 @@ Dib::Dib(HGLOBAL hDib)
 	
 ////////////////////////////////////////////////////////////////////
 
-Dib::Dib(HINSTANCE hInstance, int res_num)
-{	 								 	  	   			   	
-	ctorBefore();
-	
-	HRSRC hResource = FindResource(hInstance, MAKEINTRESOURCE(res_num), TEXT( "DIB" ));  // unicode
-
-	if(hResource)
-	{
-		hRes = LoadResource(hInstance, hResource);
-		
-		if(hRes)
-		{
-			lpDib = (BYTE huge *)LockResource(hRes);
-			
-			if(lpDib)
-				lpDib += sizeof(BITMAPFILEHEADER);
-		}
-	}	
-	
-	ctorAfter();
-}	
-	
-////////////////////////////////////////////////////////////////////////////
-
 Dib::~Dib()
 {
 	ClearAll();
@@ -597,26 +572,19 @@ Dib::~Dib()
 
 void Dib::ClearAll()
 {
-	if(hRes)
-	{  	
-		// loaded as a resource -- don't free lpDib !!!
-		if(lpDib)
-			UnlockResource(hRes);
-		FreeResource(hRes);
-	}				  
-	else if(lpDib)
+	if (lpDib)
 		Free();
-			
-	if(newPal)
-		DeleteObject(newPal);	
-	
-	if(fileName)
-		delete[] fileName;
-		
-	ctorBefore();	
-}	                
 
-/* ====================================================================== */
+	if (newPal)
+		DeleteObject(newPal);
+
+	if (fileName)
+		delete[] fileName;
+
+	ctorBefore();
+}
+
+////////////////////////////////////////////////////////////////////////////
 
 void Dib::setWidthAndHeight()
 {	 	  	   		 

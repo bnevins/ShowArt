@@ -79,7 +79,6 @@ public:
 					Dib();
 					Dib(LPCTSTR filename);			   				  	
 					Dib(HGLOBAL hDib); // CF_DIB			   				  	
-					Dib(HINSTANCE hInstance, int res_num);
 	virtual 		~Dib();
 	//void 			ShowWithPal(HDC	hdc = NULL);	 
 
@@ -121,7 +120,6 @@ private:
 	void			ReLoad();
 	static double	scalingFactor;
 	TCHAR			*fileName;  // unicode
-	HGLOBAL			hRes;		// handle to dib in memory from LoadResource...
     BYTE huge *		lpDibBits ; // unicode
 	HPALETTE		oldPal, newPal;
 	BYTE huge*		lpDib;
