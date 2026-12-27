@@ -135,11 +135,6 @@ private:
 	WORD			NumColors();
 	void			CopyHandle(HGLOBAL hDib);
 	void			Free();		// free memory...
-	void			Bmp2Dib(LPCTSTR filename);
-	void			Gif2Dib(LPCTSTR filename);
-	void			Tiff2Dib(LPCTSTR filename);
-	void			Jpg2Dib(LPCTSTR filename);
-	void			Png2Dib(LPCTSTR filename);
 };
 
 

@@ -209,48 +209,8 @@ void Dib::Image2Dib(LPCTSTR filename)
 	}
 }
 
-#ifndef TIFF_SUPPORT
-extern "C" BYTE huge * Tiff2Dib(LPCTSTR fname)
-{
-	return NULL;
-}
-#endif
-
-#ifndef GIF_SUPPORT
-// otherwise link in gif.obj .....
-BYTE huge* Gif2Dib(LPCTSTR filename)
-{			
-	 return NULL;
-}	 
-#endif
-
-#ifndef JPG_SUPPORT
-// otherwise link in jpeg library...
-extern "C" BYTE huge * Jpg2Dib(LPCTSTR filename, LPCTSTR outName, double scalingFactor, int showErrorsInMessageBox)
-{
-	return NULL;
-}
-
-#else
-
-void Dib::Jpg2Dib(LPCTSTR filename)
-{
-	Image2Dib(filename);
-}
-
-
-#endif
-
-#ifndef PNG_SUPPORT
-// otherwise link in jpeg library...
-extern  BYTE huge * Png2Dib(LPCTSTR filename)
-{
-	return NULL;
-}
-#endif
-
-
 #define Delay(x)
+
 #if 0
 void	Delay(int msecs)
 {
@@ -500,55 +460,20 @@ Dib::Dib(LPCTSTR filename)
 }
 /////////////////////////////////////////////////////////////////////////
 
-void	Dib::Read(LPCTSTR szFileName)
-{			 	
+void Dib::Read(LPCTSTR szFileName)
+{
 	int len = lstrlen(szFileName);
-					  
-	if(len < 5)	 
+
+	if (len < 5)
 		return;
-		
+
 	fileName = new CHAR[len + 1];
-	lstrcpy(fileName, szFileName); 
-					  
-	//HCURSOR oldCursor = SetCursor(LoadCursor(NULL, IDC_WAIT));
-	
-	ArtType type = GetType();
+	lstrcpy(fileName, szFileName);
+
 	Image2Dib(szFileName);
-#if 0
-	
-	try
-	{
-		switch(type)
-		{
-		case jpeg:
-			Jpg2Dib(fileName);	break;
-		case bmp:
-	   		Bmp2Dib(fileName);	break;			 				 	  
-		case tiff:
-			Tiff2Dib(fileName);	break;
-		case pngtype:
-			Png2Dib(fileName);  break;
-		case gif:
-			Gif2Dib(fileName);	break;
-		default:
-			return; // FIXME ?????
-		}
-	}
-	catch(...)
-	{
-		// IMPORTANT!!!  
-		// This try/vatch used to be in dib.inl in Jpg2Dib() -- an inline
-		// method.  Which doesn't work AT ALL in the release version!
-		// Need to keep try/catch in non-inline code!
-
-		TRACE("Caught an Exception");
-
-	}
-#endif
-
 	ctorAfter();
-	//SetCursor(oldCursor);
 }
+
 
 ////////////////////////////////////////////////////////////////////////////
 
@@ -743,80 +668,6 @@ void Dib::setDibBitsAddr()
 
 	lpDibBits = lpDib + HeaderSize() + dwColorTableSize;
 }
-/* ====================================================================== */
-
-void	Dib::Bmp2Dib(LPCTSTR szFileName)
-{			 	
-     BITMAPFILEHEADER bmfh ;
-     DWORD            dwDibSize, dwOffset, dwHeaderSize ;
-     int              hFile ;
-     WORD             wDibRead ;
-
-	 //OK(0);
-	 	
-     if (HFILE_ERROR == (hFile = _lopen (szFileName, OF_READ | OF_SHARE_DENY_WRITE)))
-	     return;
-
-
-     if (_lread (hFile, (LPSTR) &bmfh, sizeof (BITMAPFILEHEADER)) != 
-				       sizeof (BITMAPFILEHEADER))
-	  {
-	  _lclose (hFile) ;
-	  return ;
-	  }		 
-
-     if (bmfh.bfType != * (WORD *) "BM" )
-	  {							   		 
-	  _lclose (hFile) ;
-	  return ;
-	  }		 
-
-     dwDibSize = bmfh.bfSize - sizeof (BITMAPFILEHEADER) ;
-	 lpDib = NULL;
-#ifdef _DEBUG
-	//TRACE("bfSize = %ul\n", bmfh.bfSize);
-#endif
-
-//#if defined(WIN32) || defined(_WIN32)
-     //lpDib = new BYTE[dwDibSize]; 
-//#else     
-     lpDib = (BYTE huge * ) GlobalAllocPtr (GMEM_MOVEABLE | GMEM_SHARE, dwDibSize) ;
-//#endif
-     if (lpDib == NULL)
-	  {
-	  _lclose (hFile) ;
-	  return ;
-	  }		 
-
-     dwOffset = 0 ;
-
-     while (dwDibSize > 0)
-	  {
-	  wDibRead = (WORD) MIN (32768ul, dwDibSize) ;
-
-	  if (wDibRead != _lread (hFile, (LPSTR) (lpDib + dwOffset), wDibRead))
-	       {
-	       _lclose (hFile) ;
-			Free();
-	       return ;
-	       }	  
-
-	  dwDibSize -= wDibRead ;
-	  dwOffset  += wDibRead ;
-	  }
-
-     _lclose (hFile) ;
-
-     dwHeaderSize = HeaderSize() ;
-
-     if (dwHeaderSize < 12 || (dwHeaderSize > 12 && dwHeaderSize < 16))
-	  {
-	  Free();
-	  return ;
-	  }
-	  //OK(1);
-}
-
 /* ====================================================================== */
 
 BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)

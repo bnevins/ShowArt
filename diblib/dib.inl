@@ -97,27 +97,6 @@ INLINE void 	Dib::ShowWithPal(int x, int y, int w, int h, DWORD rop)
 
 /////////////////////////////////////////////////////////////////////////
 
-INLINE void Dib::Gif2Dib(LPCTSTR filename)
-{
-	lpDib = ::Gif2Dib(filename);
-}
-
-/////////////////////////////////////////////////////////////////////////
-
-INLINE void Dib::Tiff2Dib(LPCTSTR filename)
-{				 
-	lpDib = ::Tiff2Dib(filename);
-}			  
-
-/////////////////////////////////////////////////////////////////////////
-
-INLINE void Dib::Png2Dib(LPCTSTR filename)
-{
-	lpDib = ::Png2Dib(filename);
-}
-
-/////////////////////////////////////////////////////////////////////////
-
 INLINE const HPALETTE Dib::GetPal() const	  	
 { 
 	return newPal; 
