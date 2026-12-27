@@ -68,25 +68,7 @@ private:
 	bool		isPreview = false;
 };								  		   		 		  
 
- class	BNEXPORT DDB : public CArt
-{
-public:											   		
-					DDB();
-					DDB(HINSTANCE hInstance, UINT resID);
-					DDB(HBITMAP aBmp);
-	void			Wipe(HDC hdc, int x, int y, int timing);
-	virtual 		~DDB();	 	   				  		 			   		   	  
-	HBITMAP			m_hbmp;
-	LPCTSTR 		Write(LPCTSTR fileName);
-	LPCTSTR 		Write(HANDLE hFile);
-protected:	
-	virtual void 	Show_(HDC	hdc, int x, int y, int w, int h, DWORD rop);  
-	void			init();
-private:
-	void			CreateBMPFile(HANDLE hFile, PBITMAPINFO pbi);
-	PBITMAPINFO		CreateBitmapInfoStruct();
-};
-			 
+ 			 
 class	BNEXPORT Dib : public CArt
 {
 public:	
@@ -162,39 +144,8 @@ private:
 	void			Png2Dib(LPCTSTR filename);
 };
 
-#if 0
-class BNEXPORT DibXY : public Dib
-{ 
-public:
-	DibXY(int x = 0, int y = 0) : Dib(), xPos(x), yPos(y){}
-	DibXY(LPCTSTR filename,int x = 0, int y = 0) : Dib(filename), xPos(x), yPos(y){}
-	DibXY(HGLOBAL hDib,int x = 0, int y = 0) : Dib(hDib), xPos(x), yPos(y){}
-	DibXY(HINSTANCE hInstance, int res_num,int x = 0, int y = 0) : Dib(hInstance, res_num), xPos(x), yPos(y){}
-	virtual 		~DibXY()	{}																  			
-	//operator CRect()	   		{ return CRect(xPos, yPos, xPos + Width(), yPos + Height()); }
-	int&	X()					{ return xPos; }	// a REFERENCE!!!
-	int&	Y()					{ return yPos; }	// a REFERENCE!!!
-protected:						 
-	virtual void 	Show_(HDC	hdc, int x, int y, int w, int h, DWORD rop)
-					{ Dib::Show_(hdc, xPos, yPos, w, h, rop); }
-private:															   
-	int 	xPos;
-	int 	yPos;	
-};	
-#endif
 
 ////////////////////////////////////////////////////////////////////
 						 	  			   			 
-class	BNEXPORT QuickDib : public CArt
-{				   		  
-	DDB		*ddb;
-public:	
-	QuickDib(HDC hDC, TCHAR* fname, HPALETTE = 0);  // unicode
-	QuickDib(HDC hDC, TCHAR* filename, int w, int h, HPALETTE hp);  // unicode
-	QuickDib(HDC hDC, HINSTANCE hInstance, int res_num, HPALETTE hp);
-	virtual ~QuickDib();
-	virtual void 	Show_(HDC hdc, int x, int y, int w, int h, DWORD rop);  
-	//operator HBITMAP()	{ return ddb->m_hbmp; }
-};								  	  
 
-#endif
+#endif 
