@@ -519,3 +519,16 @@ Completed today
 WriteWic() is now our sole Dib image encoder.
 EXACT NEXT STEP
 Audit all DIB constructors and image creation paths to verify our 32-bit image assumption.
+
+========================================================================================
+
+\Future TODO list
+- Full-screen transition artifact: Brief rectangular flash when entering full-screen mode. Suspect MFC window positioning or floating toolbar creation. Debugging findings retained.
+- Investigate recursive calls in DibEntry::Load() and eliminate the static recursion guard if possible.
+- Review and remove obsolete #if 0 blocks.
+- Remove automatic PNG-to-JPEG conversion and associated preferences.
+- Investigate unusual Paste/navigation behavior.
+- Investigate the SelectPalette failed warning.
+- Revisit the intermittent clipboard horizontal-line corruption if it reappears.
+
+===============================================================================================
