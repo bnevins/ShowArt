@@ -90,10 +90,6 @@ public:
 	UINT 			Realize(HDC hdc, int background = FALSE);							   			  				 
 	void			UnRealize(HDC hdc);							   			  
 	LPCTSTR		 	Name();
-	HBITMAP 		GetDDB(int w, int h);
-	HBITMAP 		GetDDB(int w, int h, LPCTSTR label);
-	HBITMAP 		GetDDB(HDC hdc, int w, int h, HPALETTE hpal = 0);
-	HBITMAP 		GetDDB(HDC hdc, int w, int h, HPALETTE hpal, LPCTSTR label);
 	HBITMAP 		GetDDB(HDC hdc, HPALETTE hpal = 0);
 	const HPALETTE	GetPal()	const;
 	const HGLOBAL 	GetHandle();
