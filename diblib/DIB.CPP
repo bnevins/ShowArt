@@ -408,8 +408,6 @@ void Dib::ctorBefore()
 	lpDib 		= NULL;
 	lpDibBits	= NULL;
 	fileName 	= NULL;	
-	oldPal		= NULL;
-	newPal		= NULL;
 	OK(0);
 	Width(0);
 	Height(0);
@@ -420,8 +418,6 @@ void Dib::ctorBefore()
 void Dib::ctorAfter()
 {	 	 	  
  	// only do once!
-	VERIFY(newPal == NULL);
-	VERIFY(oldPal == NULL);
 	VERIFY(lpDibBits == NULL);
 	VERIFY(Width() == 0);
 	VERIFY(Height() == 0);
@@ -448,8 +444,6 @@ void Dib::ctorAfter()
 	OK(1);
 	setWidthAndHeight();
 	setDibBitsAddr();
-	newPal = Palette();
-	oldPal = newPal;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -509,9 +503,6 @@ void Dib::ClearAll()
 {
 	if (lpDib)
 		Free();
-
-	if (newPal)
-		DeleteObject(newPal);
 
 	if (fileName)
 		delete[] fileName;
@@ -832,110 +823,8 @@ DWORD Dib::ImageSize()
 
 	return (DWORD)(stride * Height());
 }
+
 ///////////////////////////////////////////////////////////////////////	
-
-HPALETTE Dib::Palette()
-{			  
-	HLOCAL		hlocal;
-	LPBITMAPINFOHEADER lpbi = (LPBITMAPINFOHEADER) lpDib;
-	LOGPALETTE          *pPal;
-	HPALETTE            hpal = 0;
-	WORD                nNumColors;
-	//BYTE                red;
-	//BYTE                green;
-	//BYTE                blue;
-	int                 i;
-	RGBQUAD        FAR *pRgb;
-
-	if (!lpbi)
-		return NULL;
-		
-					   
-	if (lpbi->biSize != sizeof(BITMAPINFOHEADER))
-		return NULL;
-	
-    /* Get a pointer to the color table and the number of colors in it */
-	pRgb = (RGBQUAD FAR *) ((LPTSTR) lpbi + (WORD) lpbi->biSize);  // unicode
-	nNumColors = NumColors();
-	
-	if(nNumColors == 0)	// > 8 bit bmp, NOT AN ERROR - should have errors return something besides NULL ??
-		return NULL;
-							   
-	if (nNumColors) 
-	{
-		// Allocate for the logical palette structure
-		hlocal = LocalAlloc(LPTR, sizeof(LOGPALETTE) + nNumColors * sizeof(PALETTEENTRY));
-		pPal = (LOGPALETTE *) LocalLock(hlocal);
-		
-		if (!pPal)
-			return NULL;
-
-		//static TCHAR foo[100];  // unicode
-		//wsprintf(foo, TEXT( "nNumColors= %d\n\r" ), nNumColors);  // unicode
-		//OutputDebugString(foo);
-		//wsprintf(foo, TEXT( "PALVERSION= %d\n\r" ), PALVERSION);  // unicode
-		//OutputDebugString(foo);
-		pPal->palNumEntries = nNumColors;
-		pPal->palVersion = PALVERSION;
-		
-		/* Fill in the palette entries from the DIB color table and
-		 * create a logical color palette.
-		 */
-		 
-		for (i = 0;  i < (int)nNumColors;  i++) 
-		{
-			// BN: note this is brain-dead -- do ONE hmemcpy to copy
-			// all in one line...  TBD TBD
-			//
-			pPal->palPalEntry[i].peRed = pRgb[i].rgbRed;
-			pPal->palPalEntry[i].peGreen = pRgb[i].rgbGreen;
-			pPal->palPalEntry[i].peBlue = pRgb[i].rgbBlue;
-			pPal->palPalEntry[i].peFlags = (BYTE) 0;  // unicode
-		}
-		hpal = CreatePalette(pPal);
-		LocalFree(hlocal);
-	}		  	  // end of num colors > 0
-#if 0	
-	else if (lpbi->biBitCount == 24) 
-	{	
-		/* A 24 bitcount DIB has no color table entries so, set the number of
-		 * to the maximum value (256).
-		 */
-		nNumColors = MAXPALETTE;
-		hlocal = LocalAlloc(LPTR, sizeof(LOGPALETTE) + nNumColors * sizeof(PALETTEENTRY));
-		pPal = (LOGPALETTE *) LocalLock(hlocal);
-		//pPal = (LOGPALETTE *) App.localAlloc(sizeof(LOGPALETTE) + nNumColors * sizeof(PALETTEENTRY), 0);
-		//pPal = (LOGPALETTE *) LocalAlloc(LPTR, sizeof(LOGPALETTE) + nNumColors * sizeof(PALETTEENTRY));
-		if (!pPal)
-			return NULL;
-
-		pPal->palNumEntries = nNumColors;
-		pPal->palVersion = PALVERSION;
-
-		red = green = blue = 0;
-
-	/* Generate 256 (= 8*8*4) RGB combinations to fill the palette
-	 * entries.
-	 */
-		for (i = 0;  i < (int)pPal->palNumEntries;  i++) {
-			pPal->palPalEntry[i].peRed = red;
-			pPal->palPalEntry[i].peGreen = green;
-			pPal->palPalEntry[i].peBlue = blue;
-			pPal->palPalEntry[i].peFlags = (BYTE) 0;  // unicode
-
-			if (!(red += 32))
-				if (!(green += 32))
-					blue += 64;
-			}
-		hpal = CreatePalette(pPal);
-		//App.localFree(pPal);
-		LocalFree(hlocal);
-		}			  
-#endif		
-	return hpal;	   
-}
-
-//////////////////////////////////////////////////////////////////////////
 
 const HGLOBAL Dib::GetHandle()
 {	   				  

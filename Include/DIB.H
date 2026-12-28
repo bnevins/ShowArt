@@ -82,7 +82,6 @@ public:
 	virtual 		~Dib();
 	LPCTSTR		 	Name();
 	HBITMAP 		GetDDB(HDC hdc);
-	const HPALETTE	GetPal()	const;
 	const HGLOBAL 	GetHandle();
 	HGLOBAL 		GetHandleCopy();
 	BOOL			Write(LPCTSTR fileName, int jpegQuality);
@@ -104,16 +103,13 @@ private:
 	static double	scalingFactor;
 	TCHAR			*fileName;  // unicode
     BYTE huge *		lpDibBits ; // unicode
-	HPALETTE		oldPal, newPal;
 	BYTE huge*		lpDib;
 	void			ctorBefore();	// code common to ALL constructors!!
 	void			ctorAfter(); 	// code common to ALL constructors!!
 	void			setDibBitsAddr();
 	DWORD			HeaderSize() const;
-	HPALETTE 		Palette();	// allocates memory!!!
 	WORD 			PaletteSize();
 	void 			setWidthAndHeight(); 
-	//void 			setPal(HPALETTE aPal);
 	WORD			NumColors();
 	void			CopyHandle(HGLOBAL hDib);
 	void			Free();		// free memory...
