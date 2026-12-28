@@ -90,7 +90,7 @@ public:
 	UINT 			Realize(HDC hdc, int background = FALSE);							   			  				 
 	void			UnRealize(HDC hdc);							   			  
 	LPCTSTR		 	Name();
-	HBITMAP 		GetDDB(HDC hdc, HPALETTE hpal = 0);
+	HBITMAP 		GetDDB(HDC hdc);
 	const HPALETTE	GetPal()	const;
 	const HGLOBAL 	GetHandle();
 	HGLOBAL 		GetHandleCopy();

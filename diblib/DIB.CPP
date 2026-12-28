@@ -1183,38 +1183,19 @@ void Dib::CopyHandle(HGLOBAL hDib)
  *									    *
  ****************************************************************************/
 
-HBITMAP Dib::GetDDB(HDC hdc, HPALETTE hp)
-{					
-	HPALETTE old_pal = 0;
-	
-	if(!hp)
-		hp = GetPal();
-	
-	if((int)(hp) == -1)
-		hp = 0;
+HBITMAP Dib::GetDDB(HDC hdc)
+{
+	LPBITMAPINFOHEADER lpbi = (LPBITMAPINFOHEADER)lpDib;
 
-	LPBITMAPINFOHEADER	lpbi = (LPBITMAPINFOHEADER)lpDib;
-	HBITMAP		hbm;
+	SetStretchBltMode(hdc, COLORONCOLOR);
 
-	SetStretchBltMode (hdc, COLORONCOLOR) ;
-	
-	if(hp)
-	{
-		old_pal = SelectPalette(hdc, hp, FALSE);
-		RealizePalette(hdc);				  
-	}	
-					  
-	hbm = CreateDIBitmap(hdc,
-		 lpbi,
-		 (LONG) CBM_INIT,		
-		 (LPTSTR) lpDib + lpbi->biSize + PaletteSize(),  // unicode
-		 (LPBITMAPINFO)lpDib,						
-		 DIB_RGB_COLORS); 
-
-	if(hp)
-		SelectPalette(hdc, old_pal, FALSE);
-		
-	return hbm;		   
+	return CreateDIBitmap(
+		hdc,
+		lpbi,
+		CBM_INIT,
+		lpDibBits,
+		(LPBITMAPINFO)lpDib,
+		DIB_RGB_COLORS);
 }
 
 /****************************************************************************
