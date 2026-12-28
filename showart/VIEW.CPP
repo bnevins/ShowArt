@@ -205,8 +205,7 @@ void CShowartView::OnEditCopy()
 	CClientDC  dc(this); 
 	CShowartDoc* pDoc = GetDocument();
 	Dib *dib = pDoc->GetDib();
-	HPALETTE hpal = dib->GetPalCopy();
-	HBITMAP hBMP = dib->GetDDB(dc.m_hDC, hpal);
+	HBITMAP hBMP = dib->GetDDB(dc.m_hDC, NULL);
 
 	if (OpenClipboard())
 	{
@@ -214,7 +213,6 @@ void CShowartView::OnEditCopy()
 		EmptyClipboard();
 		SetClipboardData (CF_DIB, dib->GetHandleCopy());
 		SetClipboardData (CF_BITMAP, hBMP);
-		SetClipboardData (CF_PALETTE, hpal);
 		CloseClipboard();
 		EndWaitCursor();
 	}	

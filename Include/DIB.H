@@ -98,7 +98,6 @@ public:
 	HBITMAP 		GetDDB(HDC hdc, int w, int h, HPALETTE hpal, LPCTSTR label);
 	HBITMAP 		GetDDB(HDC hdc, HPALETTE hpal = 0);
 	const HPALETTE	GetPal()	const;
-	HPALETTE 		GetPalCopy();
 	const HGLOBAL 	GetHandle();
 	HGLOBAL 		GetHandleCopy();
 	BOOL			Write(LPCTSTR fileName, int jpegQuality);
