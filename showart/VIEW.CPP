@@ -32,7 +32,6 @@ BEGIN_MESSAGE_MAP(CShowartView, CScrollView)
 	ON_COMMAND(IDM_WALLPAPER, OnWallpaper)
 	ON_WM_KEYDOWN()
 	ON_WM_TIMER()
-	ON_MESSAGE(WM_REALIZE, OnRealize)
 	ON_WM_LBUTTONDOWN()
 	ON_WM_LBUTTONDBLCLK()
 	ON_WM_RBUTTONDBLCLK()
@@ -128,65 +127,6 @@ void CShowartView::OnEndPrinting(CDC* /*pDC*/, CPrintInfo* /*pInfo*/)
 {
 	// TODO: add cleanup after printing
 }
-
-
-void CShowartView::OnActivateView(BOOL bActivate, CView* pActivateView,
-	  				CView* pDeactiveView)
-{
-	CScrollView::OnActivateView(bActivate, pActivateView, pDeactiveView);
-	
-	if (bActivate)
-	{
-		ASSERT(pActivateView == this);
-		OnRealize((WPARAM)m_hWnd, 0);   // same as SendMessage(WM_DOREALIZE);
-	}
-}
-
-
-
-
-LRESULT CShowartView::OnRealize(WPARAM wParam, LPARAM)
-
-{
-	Dib		 *dib;
-	HPALETTE hPal;
-	ASSERT(wParam != NULL);
-	CShowartDoc* pDoc = GetDocument();
-	
-	dib = pDoc->GetDib();
-	
-	
-	
- 	if(!dib || !dib->OK())
-		return 0L;  // must be a new document
-    
-    hPal = dib->GetPal();
-    
-	CMainFrame* pAppFrame = (CMainFrame*) AfxGetApp()->m_pMainWnd;
-	ASSERT(pAppFrame->IsKindOf(RUNTIME_CLASS( CMainFrame )));
-
-	CClientDC appDC(pAppFrame);
-	// All views but one should be a background palette.
-	// wParam contains a handle to the active view, so the SelectPalette
-	// bForceBackground flag is FALSE only if wParam == m_hWnd (this view)
-	HPALETTE oldPal = ::SelectPalette(appDC.m_hDC, hPal, ((HWND)wParam) != m_hWnd);
-				   						 
-	if (oldPal)
-	{		  
-		UINT nColorsChanged = RealizePalette(appDC.m_hDC);
-		if (nColorsChanged > 0)// && (HWND)wParam == m_hWnd)
-			pDoc->UpdateAllViews(NULL);
-		SelectPalette(appDC.m_hDC, oldPal, TRUE);
-	}						
-	else
-	{
-		TRACE0("SelectPalette failed in CShowArtView::OnPaletteChanged()\n");
-	}									   
-
-	return 0L;
-}
-
-
 
 
 /////////////////////////////////////////////////////////////////////////////

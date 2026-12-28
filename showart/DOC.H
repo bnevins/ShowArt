@@ -22,7 +22,6 @@ public:
 	virtual ~CShowartDoc();
 	virtual void Serialize(CArchive& ar);	// overridden for document i/o
     Dib		*&GetDib();
-    //HPALETTE	*GetPal()	{ if(theDib) return theDib->GetPal(); else return 0; }
     void	SetDib(Dib* newDib);
 	SIZE	GetSize();			   	
 #ifdef _DEBUG					 	   	

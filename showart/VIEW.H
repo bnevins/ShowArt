@@ -16,11 +16,8 @@ protected: // create from serialization only
 // Attributes
 public:
 	CShowartDoc* GetDocument();
-    LRESULT CShowartView::OnRealize(WPARAM wParam, LPARAM);
 	virtual ~CShowartView();
 	virtual void OnDraw(CDC* pDC);  // overridden to draw this view
-	virtual void OnActivateView(BOOL bActivate, CView* pActivateView,
-					CView* pDeactiveView);
 	virtual void OnInitialUpdate();
 	virtual void OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint);
 	virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);	// used to get WM_MBUTTONDOWN....	

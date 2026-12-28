@@ -356,7 +356,6 @@ void CShowartApp::OnEditPaste()
 	//CShowartDoc *pDoc = (CShowartDoc *)bmpTemplate->OpenDocumentFile(NULL);
 	//CShowartDoc *pDoc = (CShowartDoc*)(pMain->GetActiveView()->GetDocument());
 	CMainFrame*		pMainFrm	= getMainFrame();
-	CShowartView*	pView		= getActiveView();
 	CShowartDoc*	pDoc		= getDocument();
 
 	if (pMainFrm->OpenClipboard())
@@ -374,14 +373,11 @@ void CShowartApp::OnEditPaste()
 	
 		Dib* newDib = new Dib(hNewDib);
 		CloseClipboard();
-//#if 0	
 		pDoc->SetDib(newDib);
 		pDoc->SetModifiedFlag(TRUE);
 		pDoc->SetTitle("Paste");
-		//SetScrollSizes();
-		//pDoc->GetActiveView()->OnDoRealize((WPARAM)m_hWnd,0);  // realize the new palette
 		pDoc->UpdateAllViews(NULL);
-//#endif
+		//SetScrollSizes();
 
 		EndWaitCursor();
 	}

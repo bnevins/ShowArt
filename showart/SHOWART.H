@@ -8,8 +8,6 @@
 
 #include "resource.h"		// main symbols
 
-#define WM_REALIZE 	(WM_USER + 0)
-
 /////////////////////////////////////////////////////////////////////////////
 // CShowartApp:
 // See showart.cpp for the implementation of this class

@@ -19,8 +19,6 @@ IMPLEMENT_DYNCREATE(CMainFrame, CBaseFrameWnd)
 BEGIN_MESSAGE_MAP(CMainFrame, CBaseFrameWnd)
 	//{{AFX_MSG_MAP(CMainFrame)
 	ON_WM_CREATE()
-	ON_WM_QUERYNEWPALETTE()
-	ON_WM_PALETTECHANGED()
 	ON_COMMAND(ID_EDIT_EMPTYCLIPBOARD, OnEditEmptyclipboard)
 	ON_WM_CLOSE()
 	ON_COMMAND(ID_FILE_NEW, OnFileNew)
@@ -114,27 +112,6 @@ void CMainFrame::Dump(CDumpContext& dc) const
 
 /////////////////////////////////////////////////////////////////////////////
 // CMainFrame message handlers
-
-BOOL CMainFrame::OnQueryNewPalette()
-{
-	CView* pView = GetActiveView();
-	
-	if(pView == NULL)
-		return FALSE;
-
-	// just notify the target view
-	pView->SendMessage(WM_REALIZE, (WPARAM)pView->m_hWnd);
-	return TRUE;
-}
-
-void CMainFrame::OnPaletteChanged(CWnd* pFocusWnd)
-{
-	CBaseFrameWnd::OnPaletteChanged(pFocusWnd);
-	CView* pView = GetActiveView();
-	
-	if(pView != NULL)		// notify all child windows that the palette has changed
-		SendMessageToDescendants(WM_REALIZE, (WPARAM)pView->m_hWnd);
-}
 
 
 void CMainFrame::OnEditEmptyclipboard()

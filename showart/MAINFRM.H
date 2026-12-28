@@ -36,8 +36,6 @@ protected:	// control bar embedded members
 protected:
 	//{{AFX_MSG(CMainFrame)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg BOOL OnQueryNewPalette();
-	afx_msg void OnPaletteChanged(CWnd* pFocusWnd);
 	afx_msg void OnEditEmptyclipboard();
 	afx_msg void OnClose();
 	afx_msg void OnFileNew();
