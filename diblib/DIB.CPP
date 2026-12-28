@@ -569,35 +569,9 @@ void	Dib::Show_(HDC hdc, int x, int y, int w, int h, DWORD rop)
 void Dib::setDibBitsAddr()
 {
 	VERIFY(lpDib);
-
-	DWORD dwNumColors = 0;
-	DWORD dwColorTableSize = 0;
-	WORD wBitCount;
-
-	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
-	{
-		wBitCount = ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
-
-		if (wBitCount <= 8)
-			dwNumColors = 1UL << wBitCount;
-
-		dwColorTableSize = dwNumColors * sizeof(RGBTRIPLE);
-	}
-	else
-	{
-		wBitCount = ((BITMAPINFOHEADER*)lpDib)->biBitCount;
-
-		if (HeaderSize() >= 36)
-			dwNumColors = ((BITMAPINFOHEADER*)lpDib)->biClrUsed;
-
-		if (dwNumColors == 0 && wBitCount <= 8)
-			dwNumColors = 1UL << wBitCount;
-
-		dwColorTableSize = dwNumColors * sizeof(RGBQUAD);
-	}
-
-	lpDibBits = lpDib + HeaderSize() + dwColorTableSize;
+	lpDibBits = lpDib + sizeof(BITMAPINFOHEADER);
 }
+
 /* ====================================================================== */
 
 BOOL Dib::Write(LPCTSTR szFileName, int jpegQuality)
@@ -688,7 +662,7 @@ static HRESULT FindWicEncoder(
 
 void Dib::WriteWic(LPCTSTR outfilename, int jpegQuality)
 {
-	if (!lpDib || !lpDibBits || !OK() || NumColorBits() != 32)
+	if (!lpDib || !lpDibBits || !OK() || ((BITMAPINFOHEADER*)lpDib)->biBitCount != 32)
 		throw 1;
 
 	ComPtr<IWICImagingFactory> factory;
@@ -859,46 +833,6 @@ HGLOBAL Dib::GetHandleCopy()
 	return hCopy;
 }
 
-WORD Dib::NumColorBits()
-{
-	if (!lpDib)
-		return 0;
-
-	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
-		return ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
-
-	return ((BITMAPINFOHEADER*)lpDib)->biBitCount;
-}
-
-/****************************************************************************
- *									    *
- *  FUNCTION   : Dib::NumColors()
- *				 		   			    *
- *  PURPOSE    : Determines the number of colors in the DIB by looking at   *
- *		 the BitCount filed in the info block.			    *
- *									    *
- *  RETURNS    : The number of colors in the DIB.			    *
- *									    *
- ****************************************************************************/
-
-WORD Dib::NumColors()
-{	 				   
-	WORD bits = NumColorBits();
-	
-	switch (bits) {
-	case 1:
-		return 2;
-	case 4:
-		return 16;
-	case 8:
-		return 256;
-	default:
-		/* A 16 or 24 bitcount DIB has no color table */
-		return 0;
-	}
-		
-}
-
 //////////////////////////////////////////////////////////////////////////
 
 void Dib::CopyHandle(HGLOBAL hDib)
@@ -1035,33 +969,6 @@ HBITMAP Dib::GetDDB(HDC hdc)
 		DIB_RGB_COLORS);
 }
 
-/****************************************************************************
- *									    *
- *  FUNCTION   :  PaletteSize(VOID FAR * pv)				    *
- *									    *
- *  PURPOSE    :  Calculates the palette size in bytes. If the info. block  *
- *		  is of the BITMAPCOREHEADER type, the number of colors is  *
- *		  multiplied by 3 to give the palette size, otherwise the   *
- *		  number of colors is multiplied by 4.								*
- *									    *
- *  RETURNS    :  Palette size in number of bytes.			    *
- *									    *
- ****************************************************************************/
-
-WORD Dib::PaletteSize()
-{
-	LPBITMAPINFOHEADER lpbi;
-	WORD	       numColors;
-				   
-	lpbi = (LPBITMAPINFOHEADER) lpDib;
-	numColors = NumColors();
-	//numColors = DibNumColors(lpbi);
-	
-	if (lpbi->biSize == sizeof(BITMAPCOREHEADER))
-		return numColors * sizeof(RGBTRIPLE);
-	else 	   
-		return numColors * sizeof(RGBQUAD);
-}			   
 
 ////////////////////////////////////////////////////////////////////////
 

@@ -91,7 +91,6 @@ public:
 	void			AutoSavePng(CAtlString& newname, int quality);
 	LPCTSTR			GetFileName();
 	ArtType			GetType();
-	WORD			NumColorBits();
 #ifdef _DEBUG
 	void			DumpHeader(ostream* outStream = NULL);
 #endif
@@ -108,9 +107,7 @@ private:
 	void			ctorAfter(); 	// code common to ALL constructors!!
 	void			setDibBitsAddr();
 	DWORD			HeaderSize() const;
-	WORD 			PaletteSize();
 	void 			setWidthAndHeight(); 
-	WORD			NumColors();
 	void			CopyHandle(HGLOBAL hDib);
 	void			Free();		// free memory...
 };
