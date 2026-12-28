@@ -532,3 +532,22 @@ Audit all DIB constructors and image creation paths to verify our 32-bit image a
 - Revisit the intermittent clipboard horizontal-line corruption if it reappears.
 
 ===============================================================================================
+
+12/27/26
+
+git ls-remote --tags origin wic-32bit-milestone
+
+
+Milestone accomplishments
+- WIC handles all image decoding and encoding.
+- Clipboard images are normalized to 32-bit.
+- Obsolete decoder and encoder methods removed.
+- DDB, QuickDib and DibXY classes removed.
+- Resource-based DIB constructor removed.
+- 32-bit bitmap format assertions added and tested.
+- Removed three obsolete palette notification functions.
+- Removed four unused GetDDB() overloads.
+- Eliminated palette handling from the surviving GetDDB().
+- Simplified the clipboard bitmap conversion.
+- Passed clipboard regression tests.
+
