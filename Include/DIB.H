@@ -80,15 +80,6 @@ public:
 					Dib(LPCTSTR filename);			   				  	
 					Dib(HGLOBAL hDib); // CF_DIB			   				  	
 	virtual 		~Dib();
-	//void 			ShowWithPal(HDC	hdc = NULL);	 
-
-	virtual void 	ShowWithPal(HDC hdc, int x = 0, int y = 0, int w = 0, int h = 0,
-			 DWORD rop = SRCCOPY);
-	virtual void 	ShowWithPal(int x = 0, int y = 0, int w = 0, int h = 0,
-			 DWORD rop = SRCCOPY);
-								 
-	UINT 			Realize(HDC hdc, int background = FALSE);							   			  				 
-	void			UnRealize(HDC hdc);							   			  
 	LPCTSTR		 	Name();
 	HBITMAP 		GetDDB(HDC hdc);
 	const HPALETTE	GetPal()	const;
@@ -107,7 +98,6 @@ public:
 #endif
 protected:					 
 	virtual void 	Show_(HDC	hdc, int x, int y, int w, int h, DWORD rop);
-	virtual void 	ShowWithPal_(HDC	hdc, int x, int y, int w, int h, DWORD rop);
 private:
 	void			WriteWic(LPCTSTR outfilename, int jpegQuality);
 	void			ReLoad();

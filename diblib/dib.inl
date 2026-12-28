@@ -83,20 +83,6 @@ INLINE HWND& CArt::Owner()
 
 /////////////////////////////////////////////////////////////////////////
 
-INLINE void 	Dib::ShowWithPal(HDC hdc, int x, int y, int w, int h, DWORD rop)
-{
-	 ShowWithPal_(hdc, x, y, w, h, rop);
-}
-
-/////////////////////////////////////////////////////////////////////////
-
-INLINE void 	Dib::ShowWithPal(int x, int y, int w, int h, DWORD rop)
-{
-	 ShowWithPal_(NULL, x, y, w, h, rop);
-}
-
-/////////////////////////////////////////////////////////////////////////
-
 INLINE const HPALETTE Dib::GetPal() const	  	
 { 
 	return newPal; 

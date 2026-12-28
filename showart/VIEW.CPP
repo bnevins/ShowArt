@@ -106,7 +106,7 @@ void CShowartView::MyDraw(CDC* pDC)
 	}
 // 0826 wbn fixme fixme Now it is too late to delete bad art file!
 
-	dib->ShowWithPal(hDC, origin.x, origin.y, dibRect.Width(), dibRect.Height());			
+	dib->Show(hDC, origin.x, origin.y, dibRect.Width(), dibRect.Height());
 }
 
 /////////////////////////////////////////////////////////////////////////////

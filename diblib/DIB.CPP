@@ -542,33 +542,6 @@ void Dib::setWidthAndHeight()
 
 ////////////////////////////////////////////////////////////////////////
 
-void	Dib::ShowWithPal_(HDC hdc, int x, int y, int w, int h, DWORD rop)
-{														   
-	BOOL ownDC = FALSE;
-	
-	if(hdc == NULL)
-	{
-		ownDC = TRUE;
-		VERIFY(::IsWindow(Owner()));		// you HAVE to send in a real HDC if no owner window attached...
-		hdc = ::GetDC(Owner());	// could be NULL !!!
-	}
-	
-	if(!newPal)
-		Show(hdc, x, y, w, h, rop);
-	
-	else
-	{	
-		Realize(hdc);
-		Show(hdc, x, y, w, h, rop);
-		UnRealize(hdc);	 	
-	}	
-	
-	if(ownDC)
-		::ReleaseDC(Owner(), hdc);
-}
-
-////////////////////////////////////////////////////////////////////////
-
 void	Dib::Show_(HDC hdc, int x, int y, int w, int h, DWORD rop)
 {				  							 		 
 	BOOL ownDC = FALSE;
@@ -588,41 +561,16 @@ void	Dib::Show_(HDC hdc, int x, int y, int w, int h, DWORD rop)
 				0, 0, Width(), Height(),   	 
 				/* (LPSTR) */ lpDibBits,
 				(LPBITMAPINFO) lpDib,
-				newPal ? DIB_RGB_COLORS : DIB_PAL_COLORS, rop) ;
+				DIB_RGB_COLORS, rop) ;
 		else					
 		   	SetDIBitsToDevice (hdc, x, y, Width(), Height(), 0, 0,
 				0, Height(), (LPTSTR) lpDibBits,  // unicode
 				(LPBITMAPINFO) lpDib,
-				newPal ? DIB_RGB_COLORS : DIB_PAL_COLORS) ;
-				//DIB_PAL_COLORS) ;
+				DIB_RGB_COLORS) ;
 	}
 	
 	if(ownDC)
 		::ReleaseDC(Owner(), hdc);
-}
-
-////////////////////////////////////////////////////////////////////////
-
-UINT	Dib::Realize(HDC hdc, int background)
-{			 		 
-	if(!newPal) 
-		return FALSE;			// 16 or 24 bit bmp
-		
-	oldPal = SelectPalette(hdc, newPal, background);
-	return RealizePalette(hdc);			   	 				
-}
-
-////////////////////////////////////////////////////////////////////////
-
-void	Dib::UnRealize(HDC hdc)
-{			 		 
-	if(!newPal) 
-		return;			// 16 or 24 bit bmp
-		
-	if(oldPal)
-		SelectPalette(hdc, oldPal, TRUE);
-								   
-	oldPal = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////
