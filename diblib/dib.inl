@@ -132,23 +132,5 @@ INLINE DWORD Dib::HeaderSize() const
 	return ((BITMAPINFOHEADER huge *) lpDib)->biSize;
 }	
 
-///////////////////////////////////////////////////////
-
-INLINE BOOL Dib::OnPaletteChanged(HDC hdc)
-{
-	// return TRUE if re-drawing is needed
-	return OnPalette(hdc, TRUE);	// bkgrnd realization...
-}
-
-///////////////////////////////////////////////////////
-
-INLINE BOOL Dib::OnQueryNewPalette(HDC hdc)
-{
-	// return TRUE if re-drawing is needed
-	return OnPalette(hdc, FALSE);	// foreground realization...
-}
-
-////////////////////////////////////////////////////////////////////
-
 
 

@@ -87,8 +87,6 @@ public:
 	virtual void 	ShowWithPal(int x = 0, int y = 0, int w = 0, int h = 0,
 			 DWORD rop = SRCCOPY);
 								 
-	BOOL			OnPaletteChanged(HDC hdc);
-	BOOL 			OnQueryNewPalette(HDC hdc);
 	UINT 			Realize(HDC hdc, int background = FALSE);							   			  				 
 	void			UnRealize(HDC hdc);							   			  
 	LPCTSTR		 	Name();
@@ -130,7 +128,6 @@ private:
 	WORD 			PaletteSize();
 	void 			setWidthAndHeight(); 
 	//void 			setPal(HPALETTE aPal);
-	BOOL 			OnPalette(HDC hdc, int background);
 	WORD			NumColors();
 	void			CopyHandle(HGLOBAL hDib);
 	void			Free();		// free memory...

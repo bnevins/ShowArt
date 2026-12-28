@@ -627,25 +627,6 @@ void	Dib::UnRealize(HDC hdc)
 
 ////////////////////////////////////////////////////////////////////////
 
-BOOL Dib::OnPalette(HDC hdc, int background)
-{
-	// private function!!!
-	// return TRUE if the dib needs repainting - caller must arrange it...
-														
-	if(!newPal) 
-		return FALSE;			// 16 or 24 bit bmp
-		
-	int iColorsChanged = Realize(hdc, background);
-  	UnRealize(hdc);					  			   
-	
-	if(iColorsChanged)
-		return TRUE;
-		
-	return FALSE;	
-}					
-
-/* ====================================================================== */
-
 void Dib::setDibBitsAddr()
 {
 	VERIFY(lpDib);
