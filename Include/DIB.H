@@ -29,8 +29,8 @@ public:
 	SIZE			GetFitToScreenSize();
 	int				OK();   				
 	operator 		int();				
-	WORD 			Width() const;		
-	WORD			Height() const;		
+	int 			Width() const;		
+	int				Height() const;		
 	HWND&			Owner();		// use for read and write!!
 	void* operator	new( size_t nSize );
 	void operator	delete( void* p );
@@ -55,8 +55,8 @@ protected:
 	virtual void Show_(HDC	hdc, int x, int y, int w, int h, DWORD rop) = 0;
 private:	
 	static int	showErrorsInMessageBox;
-	WORD		width;
-	WORD		height;
+	int			width;
+	int			height;
 	int			ok;
 	HWND		hwndOwner;		// window that "owns" the CArt, if any - for getting HDC's...  
 	LPCTSTR		filename;

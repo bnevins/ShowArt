@@ -27,14 +27,14 @@ INLINE 			CArt::operator int()
 
 /////////////////////////////////////////////////////////////////////////
 
-INLINE WORD 	CArt::Width() const
+INLINE int 	CArt::Width() const
 {
 	 return width; 
 }																			 
 
 /////////////////////////////////////////////////////////////////////////
 
-INLINE WORD		CArt::Height() const
+INLINE int 	CArt::Height() const
 {
 	 return height; 
 }
