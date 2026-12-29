@@ -106,10 +106,6 @@ INLINE void Dib::Free()
 
 ///////////////////////////////////////////////////////
 
-INLINE DWORD Dib::HeaderSize() const
-{
-	return ((BITMAPINFOHEADER huge *) lpDib)->biSize;
-}	
 
 
 

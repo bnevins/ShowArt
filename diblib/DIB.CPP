@@ -513,23 +513,15 @@ void Dib::ClearAll()
 ////////////////////////////////////////////////////////////////////////////
 
 void Dib::setWidthAndHeight()
-{	 	  	   		 
-	Width(0); 
-	Height(0);
-	
+{
 	VERIFY(lpDib);
-			   
-     if (HeaderSize() == sizeof (BITMAPCOREHEADER))
-     {
-		  Width( (WORD) (((BITMAPCOREHEADER huge *) lpDib)->bcWidth) );
-		  Height( (WORD) (((BITMAPCOREHEADER huge *) lpDib)->bcHeight) );
-	 }	  	  
-     else 		  
-     {
-		  Width( (WORD) (((BITMAPINFOHEADER huge *) lpDib)->biWidth) );
-		  Height( (WORD) (((BITMAPINFOHEADER huge *) lpDib)->biHeight) );
-	 }	  	  
-}		  														
+
+	const BITMAPINFOHEADER* header =
+		(const BITMAPINFOHEADER*)lpDib;
+
+	Width(header->biWidth);
+	Height(header->biHeight);
+}
 
 ////////////////////////////////////////////////////////////////////////
 
@@ -775,22 +767,10 @@ void Dib::WriteWic(LPCTSTR outfilename, int jpegQuality)
 
 DWORD Dib::ImageSize()
 {
-	if (!lpDib)
+	if (!lpDib || Width() <= 0 || Height() <= 0)
 		return 0;
 
-	WORD bitCount;
-
-	if (HeaderSize() == sizeof(BITMAPCOREHEADER))
-		bitCount = ((BITMAPCOREHEADER*)lpDib)->bcBitCount;
-	else
-		bitCount = ((BITMAPINFOHEADER*)lpDib)->biBitCount;
-
-	if (Width() <= 0 || Height() <= 0 || bitCount == 0)
-		return 0;
-
-	// Each scan line is padded to a 4-byte boundary.
-	const ULONGLONG stride =
-		(((ULONGLONG)Width() * bitCount + 31) / 32) * 4;
+	const ULONGLONG stride = (ULONGLONG)Width() * 4;
 
 	if (stride > MAXDWORD / (ULONGLONG)Height())
 		return 0;

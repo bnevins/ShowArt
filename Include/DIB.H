@@ -106,7 +106,6 @@ private:
 	void			ctorBefore();	// code common to ALL constructors!!
 	void			ctorAfter(); 	// code common to ALL constructors!!
 	void			setDibBitsAddr();
-	DWORD			HeaderSize() const;
 	void 			setWidthAndHeight(); 
 	void			CopyHandle(HGLOBAL hDib);
 	void			Free();		// free memory...
