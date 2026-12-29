@@ -91,6 +91,13 @@ CShowartApp NEAR theApp;
 
 BOOL CShowartApp::InitInstance()
 {
+	// Initialize COM/OLE for the lifetime of the application.
+	if (!AfxOleInit())
+	{
+		AfxMessageBox(_T("COM/OLE initialization failed."));
+		return FALSE;
+	}
+
 	// Standard initialization
 	// If you are not using these features and wish to reduce the size
 	//  of your final executable, you should remove from the following
