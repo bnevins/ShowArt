@@ -551,3 +551,172 @@ Milestone accomplishments
 - Simplified the clipboard bitmap conversion.
 - Passed clipboard regression tests.
 
+==================================================================
+
+ShowArt WIC Migration — 12/26/2026 through 12/29/2026
+December 26 — Legacy code removal
+- Consolidated image saving into Dib::WriteWic().
+- Removed obsolete four-argument Dib::Write() overload.
+- Removed WriteJpgFromOther(), WriteJpg() and WriteBMP().
+- WIC is now the sole image encoding mechanism.
+- Removed obsolete DDB, QuickDib and DibXY classes, eliminating approximately 469 lines of code.
+- Investigated an intermittent corrupted horizontal scan line in images pasted from the Windows Snipping Tool.
+  - Tested raw clipboard BMP data.
+  - Tested saving and reopening pasted images.
+  - Problem disappeared during testing and could not be reproduced. Not considered conclusively fixed.
+- Changed 1UL to 1ULL in the BITMAPCOREHEADER handling in CopyHandle() to avoid potential shift overflow.
+- Removed obsolete resource-based Dib constructor.
+- Removed hRes member variable and associated resource handling.
+- Simplified Dib::ClearAll().
+- Removed obsolete legacy image decoder functions:
+  - Bmp2Dib()
+  - Gif2Dib()
+  - Tiff2Dib()
+  - Jpg2Dib()
+  - Png2Dib()
+- Removed obsolete image-format dispatch code from Dib::Read().
+- Successfully tested JPEG, BMP, GIF, TIFF, PNG, clipboard operations and image navigation.
+- Added assertions in Dib::ctorAfter() establishing the internal DIB format invariant:
+  - BITMAPINFOHEADER
+  - 32 bits per pixel
+  - BI_RGB compression
+  - One plane
+  - Positive width and height
+- Established and pushed annotated milestone tag wic-32bit-milestone at commit 79e0e2d.
+December 27 — Application palette removal
+- Removed obsolete palette message handlers from CMainFrame and CShowartView.
+- Removed OnRealize() and obsolete OnActivateView() override.
+- Removed WM_REALIZE definition and associated message map entries.
+- Removed obsolete palette-related comments.
+- Fixed a clipboard paste display regression caused by accidentally removing pDoc->UpdateAllViews(NULL).
+- Verified that pasted images display immediately without resizing the window.
+- Verified scrollbars when pasting larger images.
+- Verified normal image navigation and switching between applications.
+- Removed GetPalCopy().
+- Removed publication of CF_PALETTE to the clipboard.
+- Preserved CF_DIB and CF_BITMAP clipboard formats.
+- Successfully tested:
+  - ShowArt to Paint.
+  - Paint to ShowArt.
+  - ShowArt to ShowArt.
+- Committed and pushed all changes.
+December 28 — Internal DIB palette removal and simplification
+- Removed obsolete Dib palette notification functions:
+  - OnPaletteChanged()
+  - OnQueryNewPalette()
+  - OnPalette()
+- Removed four unused GetDDB() overloads.
+- Simplified the remaining GetDDB(HDC) function.
+- Removed palette arguments and palette handling from GetDDB().
+- Removed ShowWithPal() functions.
+- Changed application drawing code to call Show() directly.
+- Removed Realize() and UnRealize().
+- Standardized image drawing on DIB_RGB_COLORS.
+- Removed obsolete logical palette infrastructure:
+  - oldPal
+  - newPal
+  - Palette()
+  - GetPal()
+  - Associated initialization and cleanup code.
+- Removed obsolete DIB layout functions:
+  - NumColorBits()
+  - NumColors()
+  - PaletteSize()
+- Simplified setDibBitsAddr() to locate pixel data immediately after BITMAPINFOHEADER.
+- Retained runtime verification of 32-bit pixel format in WriteWic().
+- Preserved support for legacy clipboard bitmap formats in CopyHandle(), since incoming clipboard data is not necessarily 32-bit.
+- Rebuilt and tested after each incremental change.
+- Committed and pushed all changes.
+December 29 — Major WIC/COM bug investigation and resolution
+- Discovered a serious, reproducible navigation bug in which ShowArt would eventually reject every image in the collection and display "No Images."
+- Also encountered an access violation inside WindowsCodecsExt.dll during destruction of a WIC JPEG decoder.
+- Shelved the pending bitmap header cleanup using git stash.
+- Established recovery tag wic-heif-bug-baseline.
+- Investigated the failure using breakpoints, debugger output, image-load counters and process resource measurements.
+- Confirmed that valid images were being removed from the collection because their decoding operations were failing.
+- Identified the problematic 02.heif file as a reliable trigger for the instability.
+- Confirmed that removing the HEIF file eliminated the observed problem.
+- Confirmed that restoring the HEIF file caused the problem to recur.
+- Observed HEIF decoder failures, including:
+  - 0x8007000E — E_OUTOFMEMORY.
+  - Earlier 0x80070102 — wait operation timed out.
+  - XML-related exceptions inside Windows components.
+- Audited COM object ownership and bitmap buffer handling in Image2Dib() and WicBitmapToDib().
+- Experimented with WICDecodeMetadataCacheOnDemand instead of WICDecodeMetadataCacheOnLoad.
+  - Experiment did not resolve the problem.
+  - Restored original metadata caching behavior.
+- Bypassed the File Open dialog by dragging the directory into ShowArt.
+  - Problem still occurred, demonstrating that the File Open dialog was not required to trigger it.
+- Observed Windows DLL unloads and worker thread termination coinciding with the onset of permanent decoding failures.
+- Added diagnostic traces to WIC initialization and decoder operations.
+- Major breakthrough: discovered that every subsequent CoCreateInstance() call failed with 0x800401F0 (CO_E_NOTINITIALIZED).
+- Established that COM initialization failure occurred before the associated worker thread exited.
+- Searched the entire repository and confirmed that ShowArt had no explicit COM/OLE initialization calls.
+- Inspected WicUtils::Initialize() and confirmed that it enumerates supported image formats rather than initializing COM.
+- Added AfxOleInit() at the beginning of CShowartApp::InitInstance().
+- Added an error message and clean startup failure if COM/OLE initialization fails.
+- COM/OLE initialization now occurs before any command-line image loading.
+- MFC manages corresponding OLE cleanup at application shutdown.
+- Successfully completed extensive stress testing with the problematic HEIF file included:
+  - 3,093 image load attempts using directory drag and drop.
+  - 1,062 image load attempts using the File Open dialog.
+  - No recurrence of CO_E_NOTINITIALIZED.
+  - No recurrence of the catastrophic image collection failure.
+  - No recurrence of the access violation.
+  - Normal application shutdown with exit code zero.
+- Both stress tests reported identical CRT memory leak reports:
+  - Two MFC keyboard manager allocations of 186 bytes each.
+  - Two unidentified allocations of 56 bytes each.
+  - One CMFCVisualManager allocation of 184 bytes.
+  - Total: 668 bytes.
+  - No evidence from these reports of an accumulating image-loading memory leak.
+- Committed and pushed COM initialization fix:
+  - bef9fd0 — Initialize COM/OLE at startup to prevent WIC decoding failures.
+- Removed temporary diagnostic traces.
+- The mass decoding failure is considered fixed. The precise cause of the earlier access violation remains unproven, but it has not recurred.
+December 29 — Resumed bitmap header cleanup
+- Restored shelved bitmap header changes.
+- Removed obsolete HeaderSize() function.
+- Simplified setWidthAndHeight() to use BITMAPINFOHEADER directly.
+- Removed obsolete internal BITMAPCOREHEADER handling from dimension calculations.
+- Simplified ImageSize() for 32-bit images.
+  - Scan line size is now simply width multiplied by four.
+  - Retained overflow protection using ULONGLONG and MAXDWORD.
+- Preserved legacy bitmap header handling for incoming clipboard data.
+- Rebuilt entire solution and successfully completed another 1,200 image load attempts.
+- Total stress-test load attempts since COM initialization fix: 5,355.
+- Committed and pushed:
+  - 50ab640 — Simplify bitmap header handling for 32-bit DIBs.
+- Created and pushed annotated milestone tag wic-com-stability-milestone.
+- Verified local and remote milestone tags.
+Outstanding issues and future tasks
+- Audit CArt width and height member variables, getters, setters and callers.
+- Change image dimension storage from WORD to int to eliminate the 65,535-pixel limitation and potential silent truncation.
+- Investigate recursive calls to DibEntry::Load() and eliminate the static in_process recursion guard if possible.
+- Fix clipboard paste navigation behavior: cannot navigate away from a pasted image and subsequently return to it.
+- Review document/view update notifications and scroll size management.
+- Investigate transient graphical artifacts when entering fullscreen mode.
+- Completely remove automatic PNG-to-JPEG conversion, including preferences and UI.
+- Review and remove obsolete #if 0 code blocks.
+- Remove unused legacy image libraries, headers, source files, project references and linker dependencies.
+- Investigate remaining CRT memory leak reports.
+- Investigate intermittent clipboard scan line corruption if it recurs.
+- Investigate LNK4075 warning involving EDITANDCONTINUE and SAFESEH.
+- Verify opening images directly from Windows Explorer after the COM initialization fix.
+- Consider making a distinction between invalid image files and temporary or system-level decoding failures, so a system failure cannot cause the entire image collection to be discarded.
+- Long-term goal: eliminate the bndib DLL entirely.
+Current checkpoint
+- Date: December 29, 2026.
+- Branch: wic.
+- Latest commit: 50ab640.
+- Milestone tag: wic-com-stability-milestone.
+- All committed changes pushed to GitHub.
+- Working tree clean.
+- Verify whether the old bitmap header cleanup stash has been dropped.
+- WIC decoding and encoding fully operational.
+- Internal images standardized on 32-bit DIBs.
+- Obsolete application and DIB palette infrastructure removed.
+- Major COM initialization bug resolved.
+- Next task: widen CArt image dimensions after auditing all callers.
+
+=============================================================
