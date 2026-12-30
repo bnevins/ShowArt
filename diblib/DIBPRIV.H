@@ -67,7 +67,6 @@ extern HINSTANCE GetDllInstance();
 
 #define GIF_SUPPORT
 #define JPG_SUPPORT
-#define TIFF_SUPPORT
 #define PNG_SUPPORT
 
 #ifdef MIN
@@ -77,7 +76,6 @@ extern HINSTANCE GetDllInstance();
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
 extern 	   BYTE huge * Gif2Dib(LPCTSTR filename);
-extern "C" BYTE huge * Tiff2Dib(LPCTSTR filename);
 extern 	   BYTE huge*  Png2Dib(LPCTSTR filename);
 
 #ifdef JPG_SUPPORT

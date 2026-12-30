@@ -1,5 +1,0 @@
-!include "tiff.mak"
-
-clean:
-	del *.pdb
-	del *.obj

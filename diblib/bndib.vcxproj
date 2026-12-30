@@ -86,7 +86,7 @@
       <AdditionalDependencies>odbc32.lib;odbccp32.lib;comctl32.lib;gdiplus.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>.\$(Configuration)\bndibd.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <AdditionalLibraryDirectories>.\tiff\$(Configuration);.\jpeg\$(Configuration);.\jpegext\$(Configuration);..\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>.\jpeg\$(Configuration);.\jpegext\$(Configuration);..\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\lib/bndibd.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
@@ -148,7 +148,7 @@ if errorlevel 1 exit /b 1</Command>
       <Version>
       </Version>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <AdditionalLibraryDirectories>.\tiff\$(Configuration);.\jpeg\$(Configuration);.\jpegext\$(Configuration);..\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>.\jpeg\$(Configuration);.\jpegext\$(Configuration);..\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ProgramDatabaseFile>.\..\lib/bndib.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
@@ -209,9 +209,6 @@ if errorlevel 1 exit /b 1</Command>
     </ProjectReference>
     <ProjectReference Include="jpeg\jpeg.vcxproj">
       <Project>{b6a3543f-64ab-45e7-b5f8-69631c7a6b69}</Project>
-    </ProjectReference>
-    <ProjectReference Include="TIFF\Tiff.vcxproj">
-      <Project>{b41b0900-36fd-48d0-aa64-cd6f315dd65d}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

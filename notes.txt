@@ -720,3 +720,31 @@ Current checkpoint
 - Next task: widen CArt image dimensions after auditing all callers.
 
 =============================================================
+
+Today's progress — December 30
+13,716
+Net lines removed, including pending TIFF commitAutomatic PNG conversion
+
+45
+Legacy PNG library
+
+3,236
+Legacy CRC implementation
+
+94
+Zlib
+
+2,279
+Legacy TIFF library
+
+8,062
+We've also eliminated 45 tracked files, including two static libraries totaling approximately 1.38 MB.
+Next target
+The remaining legacy JPEG infrastructure:
+- diblib/jpeg/
+- diblib/jpegext/
+- JpegRotater
+This will require a more careful investigation because JPEG rotation may still depend on the legacy library. We should preserve any remaining functionality, particularly lossless JPEG rotation, before removing it.
+
+=====================================================================
+
