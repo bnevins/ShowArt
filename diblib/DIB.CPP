@@ -6,8 +6,6 @@
 #include "dib.inl"
 #include "JpegRotater.h"
 #include "utils.h"
-#include "png.h"
-
 #include <wincodec.h>          // WIC interfaces
 #include <wrl/client.h>        // ComPtr
 #include <vector>
