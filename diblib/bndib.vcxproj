@@ -161,7 +161,6 @@ if errorlevel 1 exit /b 1</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="crc.cpp" />
     <ClCompile Include="Dib.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Disabled</Optimization>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">WIN32;_DEBUG;_WINDOWS</PreprocessorDefinitions>
@@ -195,7 +194,6 @@ if errorlevel 1 exit /b 1</Command>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\Studio\VC98\Include\BASETSD.H" />
     <ClInclude Include="..\Include\DIB.H" />
-    <ClInclude Include="crc.h" />
     <ClInclude Include="Dibpriv.h" />
     <ClInclude Include="jpegext\jpegext.h" />
     <ClInclude Include="jpegext\JpegRotater.h" />
