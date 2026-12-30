@@ -21,7 +21,6 @@ public:
 	BOOL	useDefaultDir;
 	BOOL	safeCopyMode;
 	CString	defaultDir;
-	BOOL	autoCopyPng;
 	BOOL	openAllFilesInFolder;
 	UserPreferences();
 	~UserPreferences();

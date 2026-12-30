@@ -27,7 +27,6 @@ UserPreferences::UserPreferences()
 	useDefaultDir		= FALSE;
 	defaultDir			= "";
 	safeCopyMode		= FALSE;
-	autoCopyPng			= FALSE;
 	openAllFilesInFolder = FALSE;
 }	
 
@@ -47,7 +46,6 @@ void UserPreferences::Read()
 	defaultDir			= AfxGetApp()->GetProfileString(sectName, "UserDefaultOpenDir", NULL);
 	superSkipNum		= AfxGetApp()->GetProfileInt(sectName, "DefaultSuperSkip",		8);
 	safeCopyMode		= AfxGetApp()->GetProfileInt(sectName, "SafeCopyMode",			FALSE);
-	autoCopyPng			= AfxGetApp()->GetProfileInt(sectName, "AutoCopyPng",			FALSE);
 	openAllFilesInFolder = AfxGetApp()->GetProfileInt(sectName, "OpenAllFilesInFolder", FALSE);
 
 	// if none openDir[0] = 0.....
@@ -87,7 +85,6 @@ void UserPreferences::Write()
 	pApp->WriteProfileString(sectName,	"DefaultSaveDir",		saveDir);
 	pApp->WriteProfileInt(sectName,		"DefaultSuperSkip",		superSkipNum);
 	pApp->WriteProfileInt(sectName,		"SafeCopyMode",			safeCopyMode);
-	pApp->WriteProfileInt(sectName,		"AutoCopyPng",			autoCopyPng);
 	pApp->WriteProfileInt(sectName,		"OpenAllFilesInFolder", openAllFilesInFolder);
 
 	keys.Write();

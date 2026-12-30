@@ -179,7 +179,6 @@
 #define IDC_BUTTON1                     221
 #define IDC_USE_BATCH_FILE              222
 #define IDC_SAFECOPY                    223
-#define IDC_AUTO_WRITE_PNG              224
 #define ID_VIEW_FULLSCREEN              32769
 #define ID_VIEW_TESTTETST               32770
 #define ID_VIEW_FITTOWINDOW             32771

@@ -98,32 +98,21 @@ Dib*& DibEntry::Load()
 
 	if(!pDib)
 	{
-		static int skanky = 0;
+		// loadAttempts keep a count of every load operation.  Very handy for debugging
+		static int loadAttempts = 0; 
 		in_process = true;
-		TRACE("%d  Attempting to open:  %s\n", ++skanky, (LPCTSTR)fullPathName);
+		TRACE("%d  Attempting to open:  %s\n", ++loadAttempts, (LPCTSTR)fullPathName);
 		
 		try 
 		{
  			pDib = new Dib(fullPathName);	// indirectly calls this func. recursively!
-			
-			if (Prefs.autoCopyPng)
-			{
-				CAtlString jpgname;
-				pDib->AutoSavePng(jpgname, Prefs.jpegQuality);
-
-				if (!jpgname.IsEmpty())
-				{
-					CString s;
-					s.Format("Auto-saved %s as %s", fullPathName, jpgname);
-					AfxMessageBox(s);
-				}
-			}
-			in_process = false;
 		}
 		catch(...) 
 		{
 			pDib = NULL;
 		}
+
+		in_process = false;
 
 		if(!pDib)
 			return pNullDib;

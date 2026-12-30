@@ -1101,26 +1101,4 @@ bool Dib::rotate(int numQuarterTurnsCW)
 		return false;
 	}
 }
-// if CString isn't empty - then we saved a file!
-BNEXPORT void Dib::AutoSavePng(CAtlString& newname, int quality)
-{
-	// Preferences are set to auto-save
-	// 1.  Is it a png?
-	if (GetType() != pngtype)
-		return;
 
-	
-	//2. Is there a jpg file already?
-	ChangeFileExtension(newname, getFilename(), ".jpg");
-	
-	//3. Has it already been written?
-	if (FileExists(newname))
-	{
-		newname = "";
-		return;
-	}
-
-	// OK -- let's do it
-	// FIXME passdown JPEG Quality
-	Write(newname, quality);
-}
