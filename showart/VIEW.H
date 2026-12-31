@@ -5,8 +5,8 @@
 class CShowartView : public CScrollView
 {  
 	typedef CScrollView super;
-	WORD	wTimer;
-	const 	WORD timerID;
+	UINT_PTR	wTimer;
+	const 	UINT_PTR timerID;
 
 	BOOL	stretch;
 protected: // create from serialization only
@@ -47,7 +47,7 @@ protected:
 	afx_msg void OnRButtonDown(UINT nFlags, CPoint point);
 	afx_msg void OnWallpaper();
 	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
 	afx_msg void OnLButtonDblClk(UINT nFlags, CPoint point);
 	afx_msg void OnRButtonDblClk(UINT nFlags, CPoint point);

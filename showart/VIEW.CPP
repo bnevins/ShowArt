@@ -313,7 +313,7 @@ void CShowartView::OnWallpaper()
 */
 
 
-void CShowartView::OnTimer(UINT nIDEvent)
+void CShowartView::OnTimer(UINT_PTR nIDEvent)
 {
 	//if(nIDEvent == timerID)
 	TheDibLib.Next();
