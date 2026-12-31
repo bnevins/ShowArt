@@ -747,4 +747,45 @@ The remaining legacy JPEG infrastructure:
 This will require a more careful investigation because JPEG rotation may still depend on the legacy library. We should preserve any remaining functionality, particularly lossless JPEG rotation, before removing it.
 
 =====================================================================
+12/30/26
+
+Today's accomplishments
+- Removed 13,716 net lines of obsolete code.
+- Removed legacy PNG, CRC, zlib and TIFF libraries.
+- Removed automatic PNG-to-JPEG conversion.
+- Migrated all four projects to native x64.
+- Successfully tested Debug and Release on both architectures.
+- Passed the 1,000+ image stress test.
+- Successfully decoded the previously problematic HEIF at full resolution in under one second.
+- Verified HEIF encoding and decoding.
+- Confirmed Ctrl+Drop still works.
+- No confirmed x64-specific functional regressions.
+Where we go next
+I suggest this order:
+1. Audit remaining 64-bit compiler warnings.
+2. Fix HEIF command-line startup painting.
+3. Integrate modern libjpeg-turbo for lossless JPEG rotation.
+4. Remove the remaining legacy JPEG libraries.
+5. Continue toward eliminating the bndib DLL.
+All our other TODO items remain separate.
+
+A very productive day for ShowArt. A particularly good stopping point, too, with everything safely committed and pushed.
+
+6.3 seconds for a full x64 rebuild of all four projects! That's excellent, especially compared with the earlier 7-second rebuild.
+
+And we still have the legacy JPEG libraries to remove.
+
+Fast rebuilds, native 64-bit execution, working HEIF support, and over 13,700 fewer lines of code. ShowArt is in much better shape tonight.
+============================================
+
+12/31/26
+
+Our next priorities are:
+1. Investigate the remaining compiler warnings and compile-time messages.
+2. Fix the HEIC startup painting bug.
+3. Investigate the PNG decoding failure.
+4. Modernize lossless JPEG rotation using libjpeg-turbo.
+5. Remove the remaining legacy JPEG libraries.
+6. Eventually eliminate the bndib DLL.
+
 
