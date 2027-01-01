@@ -18,6 +18,7 @@ public:
 private:
 	void HandleNavigation(UINT nChar);
 	void HandleListCommand(char cmd);
+	bool HandleIndexCommand(char cmd, bool useBatchFile, std::ofstream& batchFile);
 	void PrevOrNextDib(bool isNext);
 	void PrevDib();
 	Dib**	ppDib;

@@ -99,43 +99,10 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 		{
 			HandleListCommand(cmd);
 		}
-		else if(mode == KeyCommands::Mode::Index)
+		else if (mode == KeyCommands::Mode::Index)
 		{
-			TRACE("INDEX MODE!!!!!!!!!!!!!!");
-			const CString destDir = Prefs.GetExpandedKeyCommand(cmd);
-			CString destName = destDir;
-			destName += '\\';
-			destName += GetParentDirName(TheDibLib.Curr()->Name());
-			destName += ".jpg";
-
-			if(!IsDir(destDir))
-			{
-				try
-				{
-					MondoCreateDirectory(destDir);
-				}
-				catch(const CString& msg)
-				{
-					if(!msg.IsEmpty()) // empty string means user has been alerted...
-					{
-						AfxMessageBox(msg);
-						return;
-					}
-				}
-			}
-		
-			if(destDir.GetLength())
-			{
-				if(useBatchFile)
-				{
-					TempFile << "del" <<  '\t' << "\"" << destName << "\"" << endl;
-					TempFile << "copy" << '\t' << "\"" << TheDibLib.Curr()->Name()  << "\"" << '\t' << "\"" << destName << "\"" << endl;
-				}
-				else
-				{
-					CopyFile(TheDibLib.Curr()->Name(), destName, FALSE);
-				}
-			}
+			if (!HandleIndexCommand(cmd, useBatchFile, TempFile))
+				return;
 		}
 		else // Move or Copy
 		{
@@ -287,3 +254,54 @@ void KeyCommandHandler::HandleListCommand(char cmd)
 
 	list << TheDibLib.Curr()->Name() << endl;
 }
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::HandleIndexCommand(
+	char cmd, bool useBatchFile, std::ofstream& batchFile)
+{
+	TRACE("INDEX MODE!!!!!!!!!!!!!!");
+
+	const CString destDir = Prefs.GetExpandedKeyCommand(cmd);
+
+	CString destName = destDir;
+	destName += '\\';
+	destName += GetParentDirName(TheDibLib.Curr()->Name());
+	destName += ".jpg";
+
+	if (!IsDir(destDir))
+	{
+		try
+		{
+			MondoCreateDirectory(destDir);
+		}
+		catch (const CString& msg)
+		{
+			if (!msg.IsEmpty())
+				AfxMessageBox(msg);
+
+			return false;
+		}
+	}
+
+	if (destDir.GetLength())
+	{
+		if (useBatchFile)
+		{
+			batchFile << "del" << '\t'
+				<< "\"" << destName << "\"" << endl;
+
+			batchFile << "copy" << '\t'
+				<< "\"" << TheDibLib.Curr()->Name() << "\""
+				<< '\t' << "\"" << destName << "\"" << endl;
+		}
+		else
+		{
+			CopyFile(TheDibLib.Curr()->Name(), destName, FALSE);
+		}
+	}
+
+	return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
