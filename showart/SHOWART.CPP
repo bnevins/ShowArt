@@ -513,37 +513,33 @@ CString CShowartApp::ParseFilenames(const char * mega, CStringArray & names)
 
 void CShowartApp::OnFileOpen()
 {
-	// cut & paste verbatim from MFC - had to do it in order to call my modified version
-	// of DoPromptFileName() - which is NOT virtual...
-	// prompt the user (with all document templates)
+	// Adapted from MFC to call our modified, non-virtual
+	// version of DoPromptFileName().
 
 	TRACE("**** OnFileOpen()\n");
 
-	char* newName = new char[FILENAME_BUFFER_SIZE];
-	*newName = 0;	
+	auto buffer = std::make_unique<char[]>(FILENAME_BUFFER_SIZE);
+	char* newName = buffer.get();
 
 	if (!DoPromptFileName(newName, AFX_IDS_OPENFILE,
-	  OFN_HIDEREADONLY | OFN_DONTADDTORECENT /* | OFN_FILEMUSTEXIST */ , TRUE, NULL))
-		return; // open cancelled
-    
-	if(!*newName)
+		OFN_HIDEREADONLY | OFN_DONTADDTORECENT, TRUE, NULL))
+		return;
+
+	if (!*newName)
 		return;
 
 	CStringArray names;
-
 	CString dirName = ParseFilenames(newName, names);
 
-	if(dirName.GetLength() > 0)
+	if (dirName.GetLength() > 0)
 	{
 		lstrcpy(Prefs.openDir, dirName);
 		Prefs.Write();
 	}
 
-	delete[] newName;
-
 	int num = names.GetSize();
 
-	if(num < 1)
+	if (num < 1)
 		return;
 
 	if (Prefs.openAllFilesInFolder)
@@ -551,11 +547,12 @@ void CShowartApp::OnFileOpen()
 		names.RemoveAll();
 		ListFilesInDirectory(dirName, names);
 	}
+
 	TheDibLib.Replace(names);
 }
-
-//////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////
 // prompt for file name - used for open and save as
+
 BOOL CShowartApp::DoPromptFileName(LPSTR fileName, UINT nIDSTitle, DWORD lFlags,
 	BOOL bOpenFileDialog, CDocTemplate* pTemplate)
 {

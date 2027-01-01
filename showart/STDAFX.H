@@ -14,6 +14,7 @@
 #include <iostream>
 #include <vector>
 #include <gdiplus.h>
+#include <memory>
 using namespace std;
 typedef vector<int> INTVECTOR;
 
