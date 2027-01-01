@@ -227,20 +227,8 @@ bool KeyCommandHandler::HandleIndexCommand(
 	destName += GetParentDirName(TheDibLib.Curr()->Name());
 	destName += ".jpg";
 
-	if (!IsDir(destDir))
-	{
-		try
-		{
-			MondoCreateDirectory(destDir);
-		}
-		catch (const CString& msg)
-		{
-			if (!msg.IsEmpty())
-				AfxMessageBox(msg);
-
-			return false;
-		}
-	}
+	if (!EnsureDirectoryExists(destDir))
+		return false;
 
 	if (destDir.GetLength())
 	{
@@ -275,20 +263,8 @@ bool KeyCommandHandler::HandleCopyMoveCommand(
 	destName += '\\';
 	destName += StripPath(TheDibLib.Curr()->Name());
 
-	if (!IsDir(destDir))
-	{
-		try
-		{
-			MondoCreateDirectory(destDir);
-		}
-		catch (const CString& msg)
-		{
-			if (!msg.IsEmpty())
-				AfxMessageBox(msg);
-
-			return false;
-		}
-	}
+	if (!EnsureDirectoryExists(destDir))
+		return false;
 
 	if (destDir.GetLength())
 	{
@@ -336,6 +312,28 @@ bool KeyCommandHandler::HandleCopyMoveCommand(
 					Prefs.safeCopyMode);
 			}
 		}
+	}
+
+	return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::EnsureDirectoryExists(const CString& destDir)
+{
+	if (IsDir(destDir))
+		return true;
+
+	try
+	{
+		MondoCreateDirectory(destDir);
+	}
+	catch (const CString& msg)
+	{
+		if (!msg.IsEmpty())
+			AfxMessageBox(msg);
+
+		return false;
 	}
 
 	return true;
