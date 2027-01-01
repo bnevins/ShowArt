@@ -187,28 +187,38 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 		
 			if(destDir.GetLength())
 			{
-				CFileStatus status;
-				
-				if( Prefs.safeCopyMode && Exists(destName) ) {
-					// file exists already.  don't overwrite it.
+				if (Prefs.safeCopyMode && Exists(destName))
+				{
 					destName = NextFileName(destName);
 
+					if (destName.IsEmpty())
+					{
+						AfxMessageBox("Unable to generate a unique destination filename.");
+						return;
+					}
 				}
-  
 
 				if(mode == KeyCommands::Mode::Move)
 				{
 					if(useBatchFile)
 						TempFile << "move" << '\t' << "\"" << TheDibLib.Curr()->Name() << "\"" << '\t' << "\"" << destName << "\"" << endl;
 					else
-						::MoveFileEx(TheDibLib.Curr()->Name(), destName, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED);
+					{
+						DWORD flags = MOVEFILE_COPY_ALLOWED;
+
+						if (!Prefs.safeCopyMode)
+							flags |= MOVEFILE_REPLACE_EXISTING;
+
+						::MoveFileEx(TheDibLib.Curr()->Name(), destName, flags);
+					}
 				}
 				else
 				{
+					// note: The third parameter of CopyFile() is bFailIfExists.  so if safeCopyMode then failIfExists!!
 					if(useBatchFile)
 						TempFile << "copy" << '\t' << "\"" << TheDibLib.Curr()->Name() << "\"" << '\t' << "\"" << destName << "\"" << endl;
 					else
-						::CopyFile(TheDibLib.Curr()->Name(), destName, FALSE);
+						::CopyFile(TheDibLib.Curr()->Name(), destName, Prefs.safeCopyMode);
 
 				}
 			}

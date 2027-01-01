@@ -198,21 +198,29 @@ BOOL Exists(LPCTSTR path) {
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
-CString NextFileName(CString&  path) {
-	int len = path.GetLength();
-	int lenofname = path.ReverseFind('.');
+CString NextFileName(CString& path)
+{
+	int dot = path.ReverseFind('.');
+	int slash = max(path.ReverseFind('\\'), path.ReverseFind('/'));
 
-	if(lenofname < 0) // WEIRD -- no extension!!
-		return path;
+	CString base = path;
+	CString ext;
 
-	int lenofextanddot = len - lenofname;
-	
-	for(int i = 1; i < 1000; i++) {
+	if (dot > slash)
+	{
+		base = path.Left(dot);
+		ext = path.Mid(dot);
+	}
+
+	for (int i = 1; i < 1000; ++i)
+	{
 		CString ret;
-		ret.Format("%s(%d)%s", path.Left(lenofname), i, path.Right(lenofextanddot));
+		ret.Format("%s(%d)%s",
+			base.GetString(), i, ext.GetString());
 
-		if(!Exists(ret))
+		if (!Exists(ret))
 			return ret;
 	}
 
+	return CString();
 }
