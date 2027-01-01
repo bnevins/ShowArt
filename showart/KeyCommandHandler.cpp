@@ -22,6 +22,9 @@ static char THIS_FILE[]=__FILE__;
 #define new DEBUG_NEW
 #endif
 
+constexpr UINT VK_PAGEUP = VK_PRIOR;
+constexpr UINT VK_PAGEDOWN = VK_NEXT;
+
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -224,35 +227,7 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 			}
 		}
 	}									   
-	
-	switch(nChar)
-	{
-		int del;
-		case VK_DELETE:
- 						//AfxMessageBox("DEL key pressed.");
-						del = TheDibLib.GetCurr();
-
-        				
-						//if(::IsWindow(wnd.m_hWnd))
-							//wnd.Invalidate(TRUE); 	
-						if(del >= 0) 
-							TheDibLib.DeleteFile(del);
-
-						PrevDib();
-						NextDib();
-						break;
-		case VK_LEFT:
-		case VK_UP:
-        case VK_PRIOR:
-						PrevDib();
-						break;
-		case VK_RIGHT:	
-		case VK_DOWN:
-        case VK_NEXT:
-		default:
-						NextDib();
-        				
-	}
+	HandleNavigation(nChar);
 }        
 
 /////////////////////////////////////////////////////////////////////////////
@@ -261,9 +236,6 @@ KeyCommandHandler::~KeyCommandHandler()
 {
 
 }
-
-
-
 
 void KeyCommandHandler::NextDib()
 {
@@ -289,4 +261,34 @@ void KeyCommandHandler::PrevOrNextDib(bool isNext)
 
 	if(::IsWindow(wnd.m_hWnd))
 		wnd.Invalidate(TRUE); 
+}
+void KeyCommandHandler::HandleNavigation(UINT nChar)
+{
+	switch (nChar)
+	{
+		case VK_DELETE:
+		{
+			int del = TheDibLib.GetCurr();
+
+			if (del >= 0)
+				TheDibLib.DeleteFile(del);
+
+			PrevDib();
+			NextDib();
+			break;
+		}
+
+		case VK_LEFT:
+		case VK_UP:
+		case VK_PAGEUP:
+			PrevDib();
+			break;
+
+		case VK_RIGHT:
+		case VK_DOWN:
+		case VK_PAGEDOWN:
+		default:
+			NextDib();
+			break;
+	}
 }

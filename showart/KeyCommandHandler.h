@@ -16,6 +16,7 @@ public:
 	virtual ~KeyCommandHandler();
 
 private:
+	void HandleNavigation(UINT nChar);
 	void PrevOrNextDib(bool isNext);
 	void PrevDib();
 	Dib**	ppDib;
