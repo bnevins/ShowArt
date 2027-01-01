@@ -95,35 +95,9 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 		char cmd = static_cast<char>(nChar);
 		KeyCommands::Mode mode = Prefs.GetKeyMode(nChar);
 		
-		if(mode == KeyCommands::Mode::List)
+		if (mode == KeyCommands::Mode::List)
 		{
-			TRACE("LIST MODE!!!!!!!!!!!!!!");
-			const CString listname = Prefs.GetExpandedKeyCommand(cmd);
-			ofstream list(listname, ios::app);
-			// Chop off the drive designator so it is independent of drive letters
-			// Annoying problem using encrypted drives mounted as different drive letters.
-
-			LPCTSTR name = TheDibLib.Curr()->Name();
-			Filename artfilename(name);
-			Filename listfilename(listname);
-
-			// June 22, 2019
-			// SIMPLIFY -- always put full path inside the listfile
-			list << name << endl;
-
-#if 0
-			int listpathlen = strlen(listfilename.path);
-
-			// relative path
-			if(strncmp(artfilename.path, listfilename.path, listpathlen) == 0)
-				name += listpathlen + 1;
-			
-			// relative path to the same drive
-			else if(strlen(name) > 2 && name[1] == ':' && strnicmp(listname, name, 1) == 0)
-				name += 2;
-
-			list << name << endl;
-#endif
+			HandleListCommand(cmd);
 		}
 		else if(mode == KeyCommands::Mode::Index)
 		{
@@ -237,15 +211,21 @@ KeyCommandHandler::~KeyCommandHandler()
 
 }
 
+/////////////////////////////////////////////////////////////////////////////
+
 void KeyCommandHandler::NextDib()
 {
 	PrevOrNextDib(true);
 }
 
+/////////////////////////////////////////////////////////////////////////////
+
 void KeyCommandHandler::PrevDib()
 {
 	PrevOrNextDib(false);
 }
+
+/////////////////////////////////////////////////////////////////////////////
 
 void KeyCommandHandler::PrevOrNextDib(bool isNext)
 {
@@ -262,6 +242,9 @@ void KeyCommandHandler::PrevOrNextDib(bool isNext)
 	if(::IsWindow(wnd.m_hWnd))
 		wnd.Invalidate(TRUE); 
 }
+
+/////////////////////////////////////////////////////////////////////////////
+
 void KeyCommandHandler::HandleNavigation(UINT nChar)
 {
 	switch (nChar)
@@ -291,4 +274,16 @@ void KeyCommandHandler::HandleNavigation(UINT nChar)
 			NextDib();
 			break;
 	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+void KeyCommandHandler::HandleListCommand(char cmd)
+{
+	TRACE("LIST MODE!!!!!!!!!!!!!!");
+
+	const CString listname = Prefs.GetExpandedKeyCommand(cmd);
+	ofstream list(listname, ios::app);
+
+	list << TheDibLib.Curr()->Name() << endl;
 }

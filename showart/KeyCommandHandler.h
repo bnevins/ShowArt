@@ -17,6 +17,7 @@ public:
 
 private:
 	void HandleNavigation(UINT nChar);
+	void HandleListCommand(char cmd);
 	void PrevOrNextDib(bool isNext);
 	void PrevDib();
 	Dib**	ppDib;
