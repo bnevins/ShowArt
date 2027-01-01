@@ -97,7 +97,8 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 		
 		if (mode == KeyCommands::Mode::List)
 		{
-			HandleListCommand(cmd);
+			if (!HandleListCommand(cmd))
+				return;
 		}
 		else if (mode == KeyCommands::Mode::Index)
 		{
@@ -106,66 +107,8 @@ KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
 		}
 		else // Move or Copy
 		{
-			TRACE("COPY MODE!!!!!!!!!!!!!!");
-
-			const CString destDir = Prefs.GetExpandedKeyCommand(cmd);
-			CString destName = destDir;
-			destName += '\\';
-			destName += StripPath(TheDibLib.Curr()->Name());
-
-			if(!IsDir(destDir))
-			{
-				try
-				{
-					MondoCreateDirectory(destDir);
-				}
-				catch(const CString& msg)
-				{
-					if(!msg.IsEmpty()) // empty string means user has been alerted...
-					{
-						AfxMessageBox(msg);
-						return;
-					}
-				}
-			}
-		
-			if(destDir.GetLength())
-			{
-				if (Prefs.safeCopyMode && Exists(destName))
-				{
-					destName = NextFileName(destName);
-
-					if (destName.IsEmpty())
-					{
-						AfxMessageBox("Unable to generate a unique destination filename.");
-						return;
-					}
-				}
-
-				if(mode == KeyCommands::Mode::Move)
-				{
-					if(useBatchFile)
-						TempFile << "move" << '\t' << "\"" << TheDibLib.Curr()->Name() << "\"" << '\t' << "\"" << destName << "\"" << endl;
-					else
-					{
-						DWORD flags = MOVEFILE_COPY_ALLOWED;
-
-						if (!Prefs.safeCopyMode)
-							flags |= MOVEFILE_REPLACE_EXISTING;
-
-						::MoveFileEx(TheDibLib.Curr()->Name(), destName, flags);
-					}
-				}
-				else
-				{
-					// note: The third parameter of CopyFile() is bFailIfExists.  so if safeCopyMode then failIfExists!!
-					if(useBatchFile)
-						TempFile << "copy" << '\t' << "\"" << TheDibLib.Curr()->Name() << "\"" << '\t' << "\"" << destName << "\"" << endl;
-					else
-						::CopyFile(TheDibLib.Curr()->Name(), destName, Prefs.safeCopyMode);
-
-				}
-			}
+			if (!HandleCopyMoveCommand(cmd,	mode == KeyCommands::Mode::Move, useBatchFile, TempFile))
+				return;
 		}
 	}									   
 	HandleNavigation(nChar);
@@ -245,14 +188,29 @@ void KeyCommandHandler::HandleNavigation(UINT nChar)
 
 /////////////////////////////////////////////////////////////////////////////
 
-void KeyCommandHandler::HandleListCommand(char cmd)
+bool KeyCommandHandler::HandleListCommand(char cmd)
 {
 	TRACE("LIST MODE!!!!!!!!!!!!!!");
 
 	const CString listname = Prefs.GetExpandedKeyCommand(cmd);
 	ofstream list(listname, ios::app);
 
+	if (!list)
+	{
+		AfxMessageBox("Unable to open list file:\n" + listname);
+		return false;
+	}
+
 	list << TheDibLib.Curr()->Name() << endl;
+	list.close();
+
+	if (!list)
+	{
+		AfxMessageBox("Unable to write list file:\n" + listname);
+		return false;
+	}
+
+	return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -298,6 +256,85 @@ bool KeyCommandHandler::HandleIndexCommand(
 		else
 		{
 			CopyFile(TheDibLib.Curr()->Name(), destName, FALSE);
+		}
+	}
+
+	return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::HandleCopyMoveCommand(
+	char cmd, bool isMove, bool useBatchFile, std::ofstream& batchFile)
+{
+	TRACE("COPY MODE!!!!!!!!!!!!!!");
+
+	const CString destDir = Prefs.GetExpandedKeyCommand(cmd);
+
+	CString destName = destDir;
+	destName += '\\';
+	destName += StripPath(TheDibLib.Curr()->Name());
+
+	if (!IsDir(destDir))
+	{
+		try
+		{
+			MondoCreateDirectory(destDir);
+		}
+		catch (const CString& msg)
+		{
+			if (!msg.IsEmpty())
+				AfxMessageBox(msg);
+
+			return false;
+		}
+	}
+
+	if (destDir.GetLength())
+	{
+		if (Prefs.safeCopyMode && Exists(destName))
+		{
+			destName = NextFileName(destName);
+
+			if (destName.IsEmpty())
+			{
+				AfxMessageBox("Unable to generate a unique destination filename.");
+				return false;
+			}
+		}
+
+		if (isMove)
+		{
+			if (useBatchFile)
+			{
+				batchFile << "move" << '\t'
+					<< "\"" << TheDibLib.Curr()->Name() << "\""
+					<< '\t' << "\"" << destName << "\"" << endl;
+			}
+			else
+			{
+				DWORD flags = MOVEFILE_COPY_ALLOWED;
+
+				if (!Prefs.safeCopyMode)
+					flags |= MOVEFILE_REPLACE_EXISTING;
+
+				::MoveFileEx(TheDibLib.Curr()->Name(), destName, flags);
+			}
+		}
+		else
+		{
+			if (useBatchFile)
+			{
+				batchFile << "copy" << '\t'
+					<< "\"" << TheDibLib.Curr()->Name() << "\""
+					<< '\t' << "\"" << destName << "\"" << endl;
+			}
+			else
+			{
+				// The third parameter is bFailIfExists.
+				::CopyFile(TheDibLib.Curr()->Name(), destName,
+					Prefs.safeCopyMode);
+			}
 		}
 	}
 
