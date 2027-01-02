@@ -118,49 +118,22 @@ bool KeyCommandHandler::IsFileCommand(UINT nChar)
 
 bool KeyCommandHandler::HandleFileCommand(UINT nChar)
 {
-	static CString outFileName;
-	bool useBatchFile = Prefs.UseBatchFile();
-
-	if (outFileName.IsEmpty())
-	{
-		PWSTR path = nullptr;
-		HRESULT hr = SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &path);
-
-		if (SUCCEEDED(hr))
-			outFileName = path;
-
-		CoTaskMemFree(path);
-
-		if (outFileName.IsEmpty())
-		{
-			AfxMessageBox("Unable to locate the Desktop folder.");
-			return false;
-		}
-
-		outFileName += "\\show.bat";
-	}
-
-	static ofstream TempFile(outFileName, ios::app);
 	char cmd = static_cast<char>(nChar);
 	KeyCommands::Mode mode = Prefs.GetKeyMode(nChar);
 
 	if (mode == KeyCommands::Mode::List)
-	{
-		if (!HandleListCommand(cmd))
-			return false;
-	}
-	else if (mode == KeyCommands::Mode::Index)
-	{
-		if (!HandleIndexCommand(cmd, useBatchFile, TempFile))
-			return false;
-	}
-	else // Move or Copy
-	{
-		if (!HandleCopyMoveCommand(cmd, mode == KeyCommands::Mode::Move, useBatchFile, TempFile))
-			return false;
-	}
+		return HandleListCommand(cmd);
 
-	return true;
+	bool useBatchFile = Prefs.UseBatchFile();
+	ofstream batchFile;
+
+	if (useBatchFile && !OpenBatchFile(batchFile))
+		return false;
+
+	if (mode == KeyCommands::Mode::Index)
+		return HandleIndexCommand(cmd, useBatchFile, batchFile);
+
+	return HandleCopyMoveCommand(cmd, mode == KeyCommands::Mode::Move, useBatchFile, batchFile);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -343,6 +316,39 @@ bool KeyCommandHandler::EnsureDirectoryExists(const CString& destDir)
 		if (!msg.IsEmpty())
 			AfxMessageBox(msg);
 
+		return false;
+	}
+
+	return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::OpenBatchFile(std::ofstream& batchFile)
+{
+	PWSTR path = nullptr;
+	HRESULT hr = SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &path);
+
+	CString outFileName;
+
+	if (SUCCEEDED(hr))
+		outFileName = path;
+
+	CoTaskMemFree(path);
+
+	if (outFileName.IsEmpty())
+	{
+		AfxMessageBox("Unable to locate the Desktop folder.");
+		return false;
+	}
+
+	outFileName += "\\show.bat";
+
+	batchFile.open(outFileName, ios::app);
+
+	if (!batchFile)
+	{
+		AfxMessageBox("Unable to open batch file:\n" + outFileName);
 		return false;
 	}
 
