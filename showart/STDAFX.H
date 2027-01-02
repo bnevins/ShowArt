@@ -15,6 +15,7 @@
 #include <vector>
 #include <gdiplus.h>
 #include <memory>
+#include <ShlObj.h>
 using namespace std;
 typedef vector<int> INTVECTOR;
 

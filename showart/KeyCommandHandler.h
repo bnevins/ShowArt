@@ -21,6 +21,8 @@ private:
 	bool HandleIndexCommand(char cmd, bool useBatchFile, std::ofstream& batchFile);
 	bool HandleCopyMoveCommand(char cmd, bool isMove, bool useBatchFile, std::ofstream& batchFile);
 	bool EnsureDirectoryExists(const CString& destDir);
+	bool IsFileCommand(UINT nChar);
+	bool HandleFileCommand(UINT nChar);
 	void PrevOrNextDib(bool isNext);
 	void PrevDib();
 	Dib**	ppDib;

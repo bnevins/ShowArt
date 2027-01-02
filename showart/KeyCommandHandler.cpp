@@ -59,60 +59,14 @@ static CString GetParentDirName(const CString& fname)
 
 
 
-KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib) 
-		: wnd(aWnd), ppDib(aPPDib)
+KeyCommandHandler::KeyCommandHandler(UINT nChar, CWnd& aWnd, Dib** aPPDib)
+	: wnd(aWnd), ppDib(aPPDib)
 {
-	if( (nChar >= 'B' && nChar <= 'Z') || 
-			(nChar >= '0' && nChar <= '9') )
-	{
-		static CString outFileName;
-		static OSVERSIONINFO info;
-		bool useBatchFile = Prefs.UseBatchFile();
+	if (IsFileCommand(nChar) && !HandleFileCommand(nChar))
+		return;
 
-		if(outFileName.IsEmpty())
-		{
-			info.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-			GetVersionEx(&info); 
-			
-			if(info.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
-			{
-				GetWindowsDirectory(outFileName.GetBuffer(_MAX_PATH + 1), _MAX_PATH);
-				outFileName.ReleaseBuffer();
-			}
-			else if(info.dwPlatformId == VER_PLATFORM_WIN32_NT)
-			{
-				GetEnvironmentVariable("USERPROFILE", outFileName.GetBuffer(_MAX_PATH + 1), _MAX_PATH);
-				outFileName.ReleaseBuffer();
-			}
-			
-			if(!outFileName.IsEmpty())
-				outFileName += "\\Desktop\\show.bat";
-			else
-				outFileName = "c:\\show.bat";
-		}
-		
-		static ofstream TempFile(outFileName, ios::app);	// gets closed automatically...
-		char cmd = static_cast<char>(nChar);
-		KeyCommands::Mode mode = Prefs.GetKeyMode(nChar);
-		
-		if (mode == KeyCommands::Mode::List)
-		{
-			if (!HandleListCommand(cmd))
-				return;
-		}
-		else if (mode == KeyCommands::Mode::Index)
-		{
-			if (!HandleIndexCommand(cmd, useBatchFile, TempFile))
-				return;
-		}
-		else // Move or Copy
-		{
-			if (!HandleCopyMoveCommand(cmd,	mode == KeyCommands::Mode::Move, useBatchFile, TempFile))
-				return;
-		}
-	}									   
 	HandleNavigation(nChar);
-}        
+}
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -151,6 +105,62 @@ void KeyCommandHandler::PrevOrNextDib(bool isNext)
 
 	if(::IsWindow(wnd.m_hWnd))
 		wnd.Invalidate(TRUE); 
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::IsFileCommand(UINT nChar)
+{
+	return (nChar >= 'B' && nChar <= 'Z') || (nChar >= '0' && nChar <= '9');
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+bool KeyCommandHandler::HandleFileCommand(UINT nChar)
+{
+	static CString outFileName;
+	bool useBatchFile = Prefs.UseBatchFile();
+
+	if (outFileName.IsEmpty())
+	{
+		PWSTR path = nullptr;
+		HRESULT hr = SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &path);
+
+		if (SUCCEEDED(hr))
+			outFileName = path;
+
+		CoTaskMemFree(path);
+
+		if (outFileName.IsEmpty())
+		{
+			AfxMessageBox("Unable to locate the Desktop folder.");
+			return false;
+		}
+
+		outFileName += "\\show.bat";
+	}
+
+	static ofstream TempFile(outFileName, ios::app);
+	char cmd = static_cast<char>(nChar);
+	KeyCommands::Mode mode = Prefs.GetKeyMode(nChar);
+
+	if (mode == KeyCommands::Mode::List)
+	{
+		if (!HandleListCommand(cmd))
+			return false;
+	}
+	else if (mode == KeyCommands::Mode::Index)
+	{
+		if (!HandleIndexCommand(cmd, useBatchFile, TempFile))
+			return false;
+	}
+	else // Move or Copy
+	{
+		if (!HandleCopyMoveCommand(cmd, mode == KeyCommands::Mode::Move, useBatchFile, TempFile))
+			return false;
+	}
+
+	return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -255,7 +265,7 @@ bool KeyCommandHandler::HandleIndexCommand(
 bool KeyCommandHandler::HandleCopyMoveCommand(
 	char cmd, bool isMove, bool useBatchFile, std::ofstream& batchFile)
 {
-	TRACE("COPY MODE!!!!!!!!!!!!!!");
+	TRACE("%s MODE\n", isMove ? "MOVE" : "COPY");
 
 	const CString destDir = Prefs.GetExpandedKeyCommand(cmd);
 
