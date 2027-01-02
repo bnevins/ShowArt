@@ -16,6 +16,7 @@ public:
 	virtual ~KeyCommandHandler();
 
 private:
+	void ReportFileError(const CString& operation, const CString& destName, DWORD error);
 	void HandleNavigation(UINT nChar);
 	bool HandleListCommand(char cmd);
 	bool HandleIndexCommand(char cmd, bool useBatchFile, std::ofstream& batchFile);

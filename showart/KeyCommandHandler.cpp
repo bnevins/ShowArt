@@ -109,6 +109,20 @@ void KeyCommandHandler::PrevOrNextDib(bool isNext)
 
 /////////////////////////////////////////////////////////////////////////////
 
+void KeyCommandHandler::ReportFileError(const CString& operation, const CString& destName, DWORD error)
+{
+	TCHAR errorText[1024] = {};
+
+	::FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, error, 0, errorText, _countof(errorText), nullptr);
+
+	CString msg;
+	msg.Format("%s failed:\n%s\n\nWindows error %lu:\n%s", operation.GetString(), destName.GetString(), error, errorText);
+
+	AfxMessageBox(msg);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
 bool KeyCommandHandler::IsFileCommand(UINT nChar)
 {
 	return (nChar >= 'B' && nChar <= 'Z') || (nChar >= '0' && nChar <= '9');
@@ -241,7 +255,11 @@ bool KeyCommandHandler::HandleIndexCommand(
 		}
 		else
 		{
-			CopyFile(TheDibLib.Curr()->Name(), destName, FALSE);
+			if (!::CopyFile(TheDibLib.Curr()->Name(), destName, FALSE))
+			{
+				ReportFileError("Index", destName, ::GetLastError());
+				return false;
+			}
 		}
 	}
 
@@ -292,7 +310,11 @@ bool KeyCommandHandler::HandleCopyMoveCommand(
 				if (!Prefs.safeCopyMode)
 					flags |= MOVEFILE_REPLACE_EXISTING;
 
-				::MoveFileEx(TheDibLib.Curr()->Name(), destName, flags);
+				if (!::MoveFileEx(TheDibLib.Curr()->Name(), destName, flags))
+				{
+					ReportFileError("Move", destName, ::GetLastError());
+					return false;
+				}
 			}
 		}
 		else
@@ -306,8 +328,11 @@ bool KeyCommandHandler::HandleCopyMoveCommand(
 			else
 			{
 				// The third parameter is bFailIfExists.
-				::CopyFile(TheDibLib.Curr()->Name(), destName,
-					Prefs.safeCopyMode);
+				if (!::CopyFile(TheDibLib.Curr()->Name(), destName, Prefs.safeCopyMode))
+				{
+					ReportFileError("Copy", destName, ::GetLastError());
+					return false;
+				}
 			}
 		}
 	}
