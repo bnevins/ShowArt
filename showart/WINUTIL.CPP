@@ -68,8 +68,25 @@ void MondoCreateDirectory(const CString& destDir)	// throws CString
 			if(IDNO == AfxMessageBox(msg, MB_YESNO))
 				throw CString("");
 
-			_unlink(destDir);
-		}	
+			DWORD attrs = ::GetFileAttributes(destDir);
+
+			if (attrs == INVALID_FILE_ATTRIBUTES)
+				throw CString("Unable to get blocking file attributes:\n" + destDir);
+
+			if (attrs & FILE_ATTRIBUTE_READONLY)
+			{
+				if (!::SetFileAttributes(destDir, attrs & ~FILE_ATTRIBUTE_READONLY))
+					throw CString("Unable to remove read-only attribute:\n" + destDir);
+			}
+
+			if (!::DeleteFile(destDir))
+			{
+				if (attrs & FILE_ATTRIBUTE_READONLY)
+					::SetFileAttributes(destDir, attrs);
+
+				throw CString("Unable to delete blocking file:\n" + destDir);
+			}
+		}
 	}
 
 	// FIX THIS!!!!
