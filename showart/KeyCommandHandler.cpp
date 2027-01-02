@@ -130,10 +130,25 @@ bool KeyCommandHandler::HandleFileCommand(UINT nChar)
 	if (useBatchFile && !OpenBatchFile(batchFile))
 		return false;
 
-	if (mode == KeyCommands::Mode::Index)
-		return HandleIndexCommand(cmd, useBatchFile, batchFile);
+	bool success;
 
-	return HandleCopyMoveCommand(cmd, mode == KeyCommands::Mode::Move, useBatchFile, batchFile);
+	if (mode == KeyCommands::Mode::Index)
+		success = HandleIndexCommand(cmd, useBatchFile, batchFile);
+	else
+		success = HandleCopyMoveCommand(cmd, mode == KeyCommands::Mode::Move, useBatchFile, batchFile);
+
+	if (useBatchFile)
+	{
+		batchFile.close();
+
+		if (batchFile.fail())
+		{
+			AfxMessageBox("Unable to write batch file:\nshow.bat");
+			return false;
+		}
+	}
+
+	return success;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -173,12 +188,12 @@ void KeyCommandHandler::HandleNavigation(UINT nChar)
 
 bool KeyCommandHandler::HandleListCommand(char cmd)
 {
-	TRACE("LIST MODE!!!!!!!!!!!!!!");
+	TRACE("LIST MODE");
 
 	const CString listname = Prefs.GetExpandedKeyCommand(cmd);
 	ofstream list(listname, ios::app);
 
-	if (!list)
+	if (list.fail())
 	{
 		AfxMessageBox("Unable to open list file:\n" + listname);
 		return false;
@@ -187,7 +202,7 @@ bool KeyCommandHandler::HandleListCommand(char cmd)
 	list << TheDibLib.Curr()->Name() << endl;
 	list.close();
 
-	if (!list)
+	if (list.fail())
 	{
 		AfxMessageBox("Unable to write list file:\n" + listname);
 		return false;
@@ -346,7 +361,7 @@ bool KeyCommandHandler::OpenBatchFile(std::ofstream& batchFile)
 
 	batchFile.open(outFileName, ios::app);
 
-	if (!batchFile)
+	if (batchFile.fail())
 	{
 		AfxMessageBox("Unable to open batch file:\n" + outFileName);
 		return false;
