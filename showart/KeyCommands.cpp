@@ -136,7 +136,7 @@ void KeyCommands::Read()
 		sects.RemoveAt(2);
 	}
 	rootName = theApp.GetSubProfileString(sects, "RootName");
-	useBatchFile = theApp.GetSubProfileBool(sects, "RootName", true);
+	useBatchFile = theApp.GetSubProfileBool(sects, "UseBatchFile", false);
 }
 
 void KeyCommands::Write()
